@@ -159,7 +159,6 @@ td.mono,.mono{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
   <nav class="tabs" role="tablist" id="tabs"></nav>
 
   <section class="tab-panel" id="tab-components" data-tab="components">
-    <div class="panel" id="tech-panel"></div>
     <div class="panel">
       <h2>Components</h2>
       <p class="note">Group by up to three levels. Click a component to see its identifier, licences, hashes and source.</p>
@@ -190,6 +189,7 @@ td.mono,.mono{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
       <div class="count" id="count"></div>
       <div id="groups"></div>
     </div>
+    <div class="panel" id="tech-panel"></div>
   </section>
 
 
@@ -237,7 +237,7 @@ td.mono,.mono{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
     eco: { label: 'Ecosystem', key: function (c) { return c.ecosystem || 'unknown'; } },
     lic: { label: 'Licence', key: function (c) { return (c.licenses && c.licenses.length) ? c.licenses.join(' + ') : 'No licence'; } },
     cov: { label: 'Coverage', key: function (c) { return (c.missing && c.missing.length) ? 'Has missing fields' : 'Complete'; } },
-    hash: { label: 'Hash', key: function (c) { return (c.hashes && c.hashes.length) ? 'Has a hash' : 'No hash'; } },
+    hash: { label: 'Hash', key: function (c) { return hashState(c); } },
     prov: { label: 'Provenance label', key: function (c) { return c.source || 'Not labelled'; } }
   };
   var state = { tab: 'components', data: null };
@@ -502,9 +502,21 @@ td.mono,.mono{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
     wrap.appendChild(t);
     return wrap;
   }
+  /* Verified: a lock file confirms the hash. Unverified: the scanner gave a hash no lock file confirms. */
+  function hashState(c) {
+    if (!c.hashes || !c.hashes.length) return 'No hash';
+    return (c.missing || []).indexOf('hashes') >= 0 ? 'Unverified' : 'Verified';
+  }
+  function hashText(c) {
+    var st = hashState(c);
+    if (st === 'No hash') return 'not filled';
+    var note = st === 'Verified' ? '\nVerified: a lock file confirms this hash.'
+      : '\nUnverified: no lock file confirms this hash. It is kept from the scan.';
+    return c.hashes.join('\n') + note;
+  }
   function detailKV(c) {
     var box = el('div');
-    [['Identifier (purl)', c.purl], ['Licences', (c.licenses || []).join(', ')], ['Hashes', (c.hashes || []).join('\n')],
+    [['Identifier (purl)', c.purl], ['Licences', (c.licenses || []).join(', ')], ['Hashes', hashText(c)],
      ['Description', c.description], ['Supplier', c.supplier], ['Author', c.author], ['Provenance', c.source], ['Source file', c.sourceFile]]
       .forEach(function (kv) {
         var r = el('div', 'kv');

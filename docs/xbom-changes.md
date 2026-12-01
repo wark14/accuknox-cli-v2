@@ -7,6 +7,7 @@ Branch `xbom-main`, built on `sbom-certin-enrichment`. This document lists every
 - Each technology is scanned by its default scanner: sbomgen (cdxgen), imgscan (trivy) or pkgscan (syft). Fallbacks run only when the first result is not complete.
 - Full mode runs every scanner that supports the format and merges the results. Components carry provenance labels (primary, secondary, tertiary).
 - Monorepos are handled by project: each top-level folder with manifests is a project. Every technology detected inside a project can be scanned, and all are selected by default. Each selected technology gets its own SBOM (separate) or is merged into one SBOM (combined).
+- Technologies picked in the same project share one generator run. The folder is walked once; the result is split by package type (npm, nuget, golang, pypi and so on) into one SBOM per technology. Container is never part of the shared run; it runs only when an image is named. A technology with no components in the shared run is scanned on its own.
 - Several technologies can be selected in one run. The output is either one combined SBOM or one SBOM per technology (separate).
 - The cdxgen license profile (`--profile license-compliance`) is on by default. It fills licences for Go, C# and Python.
 - Install Dependencies is an opt-in option (off by default). It passes `--install-deps` to the sbomgen step. A box explains what it does, how long it takes, what it gains and the cautions.
@@ -23,8 +24,11 @@ Branch `xbom-main`, built on `sbom-certin-enrichment`. This document lists every
 
 ## 3. Hashes
 
-- A hash is kept only when a lock file confirms it. npm (SHA-512 from `integrity`), .NET (`contentHash`), Cargo (`checksum`), uv and poetry (sha256) are read.
-- Go hashes are dropped, because `go.sum` uses the h1 format, which cannot be matched to the file hash.
+- Scanner hashes are kept in the SBOM.
+- A hash is verified when a lock file confirms it. npm (SHA-512 from `integrity`), .NET (`contentHash`), Cargo (`checksum`), uv and poetry (sha256) are read. A lock digest the scanner did not give is added and counted as verified.
+- Each component with a hash carries the property `knoxctl:hash-verified` (`true` or `false`). An unverified hash is shown as unverified: it is counted under "Without a verified hash" in the coverage tile and the report.
+- Go hashes are kept but unverified: `go.sum` stores `h1` (dirhash) values, which the scanner's SHA-256 values cannot be matched to.
+- Stacks whose lock files are not read (for example Java, PHP, Ruby, Dart, C/C++) keep their scanner hashes, unverified.
 - Each stack has a short check text: how to validate a hash against its lock file. It is shown in the info icon.
 
 ## 4. Detection

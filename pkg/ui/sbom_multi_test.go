@@ -162,3 +162,15 @@ func TestItemTagAndParse(t *testing.T) {
 		t.Error("an item without a technology must be rejected")
 	}
 }
+
+func TestProjectRunnableLeavesContainerOut(t *testing.T) {
+	if !projectRunnable(bomgen.Stack{ID: "npm", CDXType: "js", Engine: bomgen.EngineSbomgen}) {
+		t.Error("npm should share a project run")
+	}
+	if !projectRunnable(bomgen.Stack{ID: "python", CDXType: "python", Engine: bomgen.EngineSbomgen}) {
+		t.Error("python should share a project run")
+	}
+	if projectRunnable(bomgen.Stack{ID: "container", Engine: bomgen.EngineImgscan}) {
+		t.Error("container must not share a project run")
+	}
+}

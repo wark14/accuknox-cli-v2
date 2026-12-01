@@ -134,7 +134,7 @@ var stackTable = []Stack{
 				Missing: "The dependency graph is read from go.mod by hand, so the BOM may be incomplete and may list paths as modules."},
 		},
 		HashSource: HashSource{
-			File: "go.sum", Note: "go.sum stores h1 (dirhash) values, not file SHA-256. The engine's SHA-256 values could not be matched to the module zip or .mod file.",
+			File: "go.sum", Note: "go.sum stores h1 (dirhash) values, not file SHA-256, so the engine's hashes stay unverified. They are kept and marked unverified.",
 			Check: "Go hashes cannot be validated here, so they are not kept in the output.",
 		},
 	},

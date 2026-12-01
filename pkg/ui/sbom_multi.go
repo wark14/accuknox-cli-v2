@@ -83,22 +83,11 @@ func stackFileName(name, id string) string {
 // hash rule, validation. It emits progress and log events but not "complete".
 func scanStack(ctx context.Context, req autoRequest, root string, dets []bomgen.Detection,
 	stack bomgen.Stack, tag string, excludes []string, send sendFn, flush func()) (*stackScan, error) {
-	var err error
 	key := cacheKey(root, stack, req, dets)
-	if bom, meta, hit := cacheLoad(key); hit {
+	if sc, ok := cachedStackScan(key, stack); ok {
 		send("progress", progress(90, "Using stored result…"))
 		flush()
-		return &stackScan{
-			Stack:      stack,
-			BOM:        bom,
-			Engine:     meta.Engine,
-			Attempts:   meta.Attempts,
-			Validation: meta.Validation,
-			Valid:      validationPassed(meta.Validation),
-			FileName:   meta.FileName,
-			Stats:      meta.Merge,
-			Cached:     true,
-		}, nil
+		return sc, nil
 	}
 
 	var (
@@ -106,6 +95,7 @@ func scanStack(ctx context.Context, req autoRequest, root string, dets []bomgen.
 		engineUsed string
 		stats      *bomgen.MergeStats
 		attempts   []map[string]interface{}
+		err        error
 	)
 	if req.Mode == "full" {
 		bom, stats, attempts, err = runFull(ctx, stack, root, req.Format, excludes, req.InstallDeps, send, flush)
@@ -117,6 +107,35 @@ func scanStack(ctx context.Context, req autoRequest, root string, dets []bomgen.
 		return nil, err
 	}
 
+	return finishScan(ctx, req, root, stack, tag, key, bom, engineUsed, stats, attempts, send, flush)
+}
+
+// cachedStackScan returns the stored result for a key, if there is one.
+func cachedStackScan(key string, stack bomgen.Stack) (*stackScan, bool) {
+	bom, meta, hit := cacheLoad(key)
+	if !hit {
+		return nil, false
+	}
+	return &stackScan{
+		Stack:      stack,
+		BOM:        bom,
+		Engine:     meta.Engine,
+		Attempts:   meta.Attempts,
+		Validation: meta.Validation,
+		Valid:      validationPassed(meta.Validation),
+		FileName:   meta.FileName,
+		Stats:      meta.Merge,
+		Cached:     true,
+	}, true
+}
+
+// finishScan applies the per-technology rules to one BOM (CERT-In values, hash
+// rule, validation) and stores it. A scan of one technology and a subset of a
+// project run both end here.
+func finishScan(ctx context.Context, req autoRequest, root string, stack bomgen.Stack, tag, key string,
+	bom []byte, engineUsed string, stats *bomgen.MergeStats, attempts []map[string]interface{},
+	send sendFn, flush func()) (*stackScan, error) {
+	var err error
 	// Shared CERT-In values, with this BOM's own overrides on top.
 	enrich := req.Enrich
 	if o, ok := req.EnrichByTag[tag]; ok && tag != "" {
@@ -387,6 +406,46 @@ func runItems(ctx context.Context, req autoRequest, root string, send sendFn, fl
 		return
 	}
 	excludes := splitList(req.Exclude)
+	// Several technologies picked in one project share one generator run (projectScans).
+	groupScans := map[string]*stackScan{}
+	if req.Mode != "full" && req.Format == bomgen.FormatCycloneDX {
+		picks := map[string][]bomgen.Detection{}
+		var order []string
+		for _, item := range items {
+			path, stackID, ok := parseItem(item)
+			pj, found := byPath[path]
+			if !ok || !found {
+				continue
+			}
+			for _, d := range pj.Stacks {
+				if d.Stack.ID == stackID && projectRunnable(d.Stack) {
+					if _, seen := picks[path]; !seen {
+						order = append(order, path)
+					}
+					picks[path] = append(picks[path], d)
+				}
+			}
+		}
+		for _, path := range order {
+			if len(picks[path]) < 2 {
+				continue
+			}
+			pj := byPath[path]
+			projRoot := root
+			if path != "." {
+				projRoot = filepath.Join(root, path)
+			}
+			got, err := projectScans(ctx, req, projRoot, pj, picks[path], excludes, send, flush)
+			if err != nil {
+				send("error", errMsg(fmt.Errorf("%s: %w", path, err)))
+				flush()
+				return
+			}
+			for id, sc := range got {
+				groupScans[itemTag(path, id)] = sc
+			}
+		}
+	}
 	scans := make([]*stackScan, 0, len(items))
 	for i, item := range items {
 		path, stackID, ok := parseItem(item)
@@ -419,13 +478,17 @@ func runItems(ctx context.Context, req autoRequest, root string, send sendFn, fl
 		tag := itemTag(path, stackID)
 		send("progress", progress(10+80*i/len(items), "Scanning "+tag+"…"))
 		flush()
-		st := det.Stack
-		st.Label = pj.Path + " · " + st.Label
-		sc, err := scanStack(ctx, req, projRoot, pj.Stacks, st, tag, excludes, send, flush)
-		if err != nil {
-			send("error", errMsg(fmt.Errorf("%s: %w", tag, err)))
-			flush()
-			return
+		sc, shared := groupScans[tag]
+		if !shared {
+			st := det.Stack
+			st.Label = pj.Path + " · " + st.Label
+			var err error
+			sc, err = scanStack(ctx, req, projRoot, pj.Stacks, st, tag, excludes, send, flush)
+			if err != nil {
+				send("error", errMsg(fmt.Errorf("%s: %w", tag, err)))
+				flush()
+				return
+			}
 		}
 		sc.FileName = outputFileName(root, req.Format, sc.Valid)
 		sc.Tag = tag
@@ -440,6 +503,72 @@ func runItems(ctx context.Context, req autoRequest, root string, send sendFn, fl
 	default:
 		sendCombined(ctx, send, flush, root, req, scans)
 	}
+}
+
+// projectRunnable reports whether a technology can come from a project-level
+// generator run: the generator is its first engine and it has a package type.
+func projectRunnable(st bomgen.Stack) bool {
+	if _, ok := bomgen.PurlTypes(st.ID); !ok || st.CDXType == "" {
+		return false
+	}
+	return st.Engine == bomgen.EngineSbomgen
+}
+
+// projectScans scans the picked technologies of one project in a single generator
+// run, then splits the result per technology by package type. A technology whose
+// result is already stored is reused. A technology with no components in the run
+// is scanned on its own, with its fallbacks.
+func projectScans(ctx context.Context, req autoRequest, projRoot string, pj bomgen.Project,
+	dets []bomgen.Detection, excludes []string, send sendFn, flush func()) (map[string]*stackScan, error) {
+	out := map[string]*stackScan{}
+	var need []bomgen.Detection
+	var types []string
+	for _, d := range dets {
+		st := d.Stack
+		st.Label = pj.Path + " · " + st.Label
+		if sc, ok := cachedStackScan(cacheKey(projRoot, st, req, pj.Stacks), st); ok {
+			out[d.Stack.ID] = sc
+			continue
+		}
+		need = append(need, d)
+		types = append(types, d.Stack.CDXType)
+	}
+	if len(need) == 0 {
+		return out, nil
+	}
+	send("progress", progress(20, "Scanning "+pj.Path+" in one run…"))
+	flush()
+	raw, err := runEngineArgs(ctx, bomgen.EngineSbomgen, req.Format, send, flush,
+		func(o string) ([]string, error) {
+			return bomgen.GeneratorArgs(types, projRoot, o, req.InstallDeps), nil
+		})
+	if err != nil {
+		return nil, err
+	}
+	for _, d := range need {
+		st := d.Stack
+		st.Label = pj.Path + " · " + st.Label
+		tag := itemTag(pj.Path, d.Stack.ID)
+		purls, _ := bomgen.PurlTypes(d.Stack.ID)
+		sub, n := bomgen.SplitCycloneDXByPurl(raw, purls)
+		if n == 0 {
+			sc, err := scanStack(ctx, req, projRoot, pj.Stacks, st, tag, excludes, send, flush)
+			if err != nil {
+				return nil, err
+			}
+			out[d.Stack.ID] = sc
+			continue
+		}
+		send("log", map[string]string{"line": fmt.Sprintf("… %s: %d components from the shared run", tag, n)})
+		flush()
+		key := cacheKey(projRoot, st, req, pj.Stacks)
+		sc, err := finishScan(ctx, req, projRoot, st, tag, key, sub, bomgen.EngineSbomgen, nil, nil, send, flush)
+		if err != nil {
+			return nil, err
+		}
+		out[d.Stack.ID] = sc
+	}
+	return out, nil
 }
 
 // projectTag turns a project path into a file-name tag. The root project is "root".

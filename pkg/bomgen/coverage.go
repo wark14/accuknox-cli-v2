@@ -124,7 +124,8 @@ func ComputeCoverage(doc []byte) *Coverage {
 		}
 		for _, f := range componentFields {
 			cc.Total++
-			if componentHas(c, f) {
+			// A hash counts only when a lock file confirms it.
+			if componentHas(c, f) && !(f == "hashes" && cdxProperty(c, HashVerifiedProperty) == "false") {
 				cc.Filled++
 				filledPer[f]++
 			} else {

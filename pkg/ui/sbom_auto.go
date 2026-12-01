@@ -325,6 +325,15 @@ func runFull(ctx context.Context, stack bomgen.Stack, root, format string, exclu
 // warning while still producing a usable file.
 func runEngine(ctx context.Context, engine string, stack bomgen.Stack, root, format string,
 	excludes []string, installDeps bool, send sendFn, flush func()) ([]byte, error) {
+	return runEngineArgs(ctx, engine, format, send, flush, func(out string) ([]string, error) {
+		return bomgen.EngineArgsOpts(engine, stack, root, format, out, excludes, installDeps)
+	})
+}
+
+// runEngineArgs runs one engine with the arguments build returns for the output
+// file it is given, then cleans the output. runEngine and the project run use it.
+func runEngineArgs(ctx context.Context, engine, format string, send sendFn, flush func(),
+	build func(out string) ([]string, error)) ([]byte, error) {
 	tmp, err := os.MkdirTemp("", "knoxctl-auto-*")
 	if err != nil {
 		return nil, err
@@ -332,7 +341,7 @@ func runEngine(ctx context.Context, engine string, stack bomgen.Stack, root, for
 	defer func() { _ = os.RemoveAll(tmp) }()
 	out := filepath.Join(tmp, "out.json")
 
-	args, err := bomgen.EngineArgsOpts(engine, stack, root, format, out, excludes, installDeps)
+	args, err := build(out)
 	if err != nil {
 		return nil, err
 	}
