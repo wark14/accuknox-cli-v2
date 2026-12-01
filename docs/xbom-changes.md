@@ -6,7 +6,7 @@ Branch `xbom-main`, built on `sbom-certin-enrichment`. This document lists every
 
 - Each technology is scanned by its default scanner: sbomgen (cdxgen), imgscan (trivy) or pkgscan (syft). Fallbacks run only when the first result is not complete.
 - Full mode runs every scanner that supports the format and merges the results. Components carry provenance labels (primary, secondary, tertiary).
-- Monorepos are handled by project: each top-level folder with manifests is a project, and only its main stack (most files) is scanned.
+- Monorepos are handled by project: each top-level folder with manifests is a project. Every technology detected inside a project can be scanned, and all are selected by default. Each selected technology gets its own SBOM (separate) or is merged into one SBOM (combined).
 - Several technologies can be selected in one run. The output is either one combined SBOM or one SBOM per technology (separate).
 - The cdxgen license profile (`--profile license-compliance`) is on by default. It fills licences for Go, C# and Python.
 - Install Dependencies is an opt-in option (off by default). It passes `--install-deps` to the sbomgen step. A box explains what it does, how long it takes, what it gains and the cautions.
@@ -69,7 +69,7 @@ Branch `xbom-main`, built on `sbom-certin-enrichment`. This document lists every
 
 ## 8. SBOM page
 
-- Technology picker: one checkbox per detected stack, or per project in monorepo mode. The main item is preselected. "Select all" and "Only the main one" are available.
+- Technology picker: one checkbox per detected stack in a single folder. In a monorepo, the picker groups the technologies under each project, and all are selected by default. "Select all" and "Only the main one" are available.
 - Combined or separate choice, required when more than one item is selected.
 - Command preview: one command per selected item.
 - Detected technology panel:
@@ -130,7 +130,6 @@ Branch `xbom-main`, built on `sbom-certin-enrichment`. This document lists every
 ## 15. Known gaps
 
 - Go: the dependency listing needs a working Go toolchain. Without it, the scan falls back to `go.mod`, and Go hashes cannot be verified.
-- Monorepo: one main stack per project. A second stack in the same project is not scanned.
 - Scheduled jobs use the legacy path and do not get these features.
 - Combined output labels components with stack ids.
 - Maven counts are approximate. `Pipfile.lock` hashes are not read.

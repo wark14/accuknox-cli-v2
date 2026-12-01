@@ -288,11 +288,20 @@ func sendCombined(ctx context.Context, send sendFn, flush func(), root string, r
 
 // projectReport describes one project for the picker.
 type projectReport struct {
-	Path   string   `json:"path"`
-	MainID string   `json:"mainId"`
-	Main   string   `json:"main"`
-	Files  int      `json:"files"`
-	Stacks []string `json:"stacks"`
+	Path   string    `json:"path"`
+	MainID string    `json:"mainId"`
+	Main   string    `json:"main"`
+	Files  int       `json:"files"`
+	Stacks []string  `json:"stacks"`
+	Techs  []techRef `json:"techs"`
+}
+
+// techRef is one technology detected inside a project.
+type techRef struct {
+	ID       string `json:"id"`
+	Label    string `json:"label"`
+	Files    int    `json:"files"`
+	Dominant bool   `json:"dominant"`
 }
 
 // projectReports lists the projects under root with their main stack.
@@ -311,13 +320,57 @@ func projectReports(root string) ([]projectReport, error) {
 		if main := pj.MainStack(); main != nil {
 			r.MainID, r.Main = main.Stack.ID, main.Stack.Label
 		}
+		for _, d := range pj.Stacks {
+			r.Techs = append(r.Techs, techRef{ID: d.Stack.ID, Label: d.Stack.Label, Files: len(d.Files),
+				Dominant: r.MainID == d.Stack.ID})
+		}
 		out = append(out, r)
 	}
 	return out, nil
 }
 
-// runProjects scans the requested projects, each with its own main stack.
-func runProjects(ctx context.Context, req autoRequest, root string, send sendFn, flush func()) {
+// itemTag names one scanned technology inside a project: "api-python", "root-go".
+// The same tag names its file and its CERT-In overrides.
+func itemTag(path, stackID string) string {
+	return projectTag(path) + "-" + stackID
+}
+
+// parseItem splits "path|stackId" into its parts.
+func parseItem(item string) (path, stackID string, ok bool) {
+	parts := strings.SplitN(item, "|", 2)
+	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
+		return "", "", false
+	}
+	return parts[0], parts[1], true
+}
+
+// runItems scans the selected technologies. Each item is one technology inside one
+// project, so a project with several technologies gives several SBOMs. Older callers
+// that send only projects get each project's main technology.
+func runItems(ctx context.Context, req autoRequest, root string, send sendFn, flush func()) {
+	items := req.Items
+	if len(items) == 0 {
+		projects, err := bomgen.DetectProjects(root)
+		if err != nil {
+			send("error", errMsg(err))
+			flush()
+			return
+		}
+		for _, pj := range projects {
+			for _, want := range req.Projects {
+				if pj.Path == want {
+					if main := pj.MainStack(); main != nil {
+						items = append(items, pj.Path+"|"+main.Stack.ID)
+					}
+				}
+			}
+		}
+	}
+	if len(items) == 0 {
+		send("error", errMsg(fmt.Errorf("no technology selected to scan")))
+		flush()
+		return
+	}
 	projects, err := bomgen.DetectProjects(root)
 	if err != nil {
 		send("error", errMsg(err))
@@ -328,53 +381,56 @@ func runProjects(ctx context.Context, req autoRequest, root string, send sendFn,
 	for _, pj := range projects {
 		byPath[pj.Path] = pj
 	}
-	var chosen []bomgen.Project
-	for _, p := range req.Projects {
-		pj, ok := byPath[p]
-		if !ok {
-			send("error", errMsg(fmt.Errorf("project not detected in this folder: %s", p)))
-			flush()
-			return
-		}
-		chosen = append(chosen, pj)
-	}
-	if len(chosen) > 1 && req.Layout != "combined" && req.Layout != "separate" {
-		send("error", errMsg(fmt.Errorf("more than one project is selected: choose combined or separate")))
+	if len(items) > 1 && req.Layout != "combined" && req.Layout != "separate" {
+		send("error", errMsg(fmt.Errorf("more than one technology is selected: choose combined or separate")))
 		flush()
 		return
 	}
 	excludes := splitList(req.Exclude)
-	scans := make([]*stackScan, 0, len(chosen))
-	for i, pj := range chosen {
-		main := pj.MainStack()
-		if main == nil {
-			continue
-		}
-		projRoot := root
-		if pj.Path != "." {
-			projRoot = filepath.Join(root, pj.Path)
-		}
-		send("progress", progress(10+80*i/len(chosen), "Scanning "+pj.Path+"…"))
-		flush()
-		st := main.Stack
-		st.Label = pj.Path + " · " + st.Label
-		sc, err := scanStack(ctx, req, projRoot, pj.Stacks, st, projectTag(pj.Path), excludes, send, flush)
-		if err != nil {
-			send("error", errMsg(fmt.Errorf("%s: %w", pj.Path, err)))
+	scans := make([]*stackScan, 0, len(items))
+	for i, item := range items {
+		path, stackID, ok := parseItem(item)
+		if !ok {
+			send("error", errMsg(fmt.Errorf("bad item %q", item)))
 			flush()
 			return
 		}
-		// File names use the scanned folder, so they carry the root name; the tag
-		// adds the project.
-		sc.FileName = outputFileName(root, req.Format, sc.Valid)
-		sc.Tag = projectTag(pj.Path)
-		sc.Detect = reportStacks(pj.Stacks, map[string]bool{main.Stack.ID: true})
-		scans = append(scans, sc)
-	}
-	if len(scans) == 0 {
-		send("error", errMsg(fmt.Errorf("none of the selected projects has a stack to scan")))
+		pj, found := byPath[path]
+		if !found {
+			send("error", errMsg(fmt.Errorf("project not detected in this folder: %s", path)))
+			flush()
+			return
+		}
+		var det *bomgen.Detection
+		for k := range pj.Stacks {
+			if pj.Stacks[k].Stack.ID == stackID {
+				det = &pj.Stacks[k]
+			}
+		}
+		if det == nil {
+			send("error", errMsg(fmt.Errorf("%s is not detected in %s", stackID, path)))
+			flush()
+			return
+		}
+		projRoot := root
+		if path != "." {
+			projRoot = filepath.Join(root, path)
+		}
+		tag := itemTag(path, stackID)
+		send("progress", progress(10+80*i/len(items), "Scanning "+tag+"…"))
 		flush()
-		return
+		st := det.Stack
+		st.Label = pj.Path + " · " + st.Label
+		sc, err := scanStack(ctx, req, projRoot, pj.Stacks, st, tag, excludes, send, flush)
+		if err != nil {
+			send("error", errMsg(fmt.Errorf("%s: %w", tag, err)))
+			flush()
+			return
+		}
+		sc.FileName = outputFileName(root, req.Format, sc.Valid)
+		sc.Tag = tag
+		sc.Detect = reportStacks(pj.Stacks, map[string]bool{stackID: true})
+		scans = append(scans, sc)
 	}
 	switch {
 	case len(scans) == 1:

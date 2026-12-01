@@ -282,6 +282,8 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
 .bom-pick-row{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13px}
 .bom-pick{padding:6px 8px;border:1px solid var(--border,#ccc);border-radius:6px;background:transparent;color:inherit;font:inherit}
 .tech-missing{color:#b54708;font-size:12.5px;margin-top:3px}
+.item-group{border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:8px 0}
+.item-group-head{font-weight:700;margin-bottom:4px}
 .tech-tools{float:right;display:inline-flex;gap:6px}
 .tech-files-box{margin:10px 0 4px;border:1px solid var(--border);border-radius:8px}
 .tech-files-box > summary{cursor:pointer;padding:7px 10px;font-weight:600;font-size:12.5px}
@@ -2331,7 +2333,8 @@ function runSbomAuto() {
     installDeps: !!document.getElementById('sbom-install-deps')?.checked,
     enrichByTag: overridesFor(picked),
     stacks:  pickMode() === 'projects' ? [] : picked,
-    projects: pickMode() === 'projects' ? picked : [],
+    projects: [],
+    items:   pickMode() === 'projects' ? picked : [],
     layout:  layoutChoice(),
     ...getSignParams('sbom'),
   },
@@ -2748,11 +2751,13 @@ function buildCmdAuto(mode) {
   if (pickMode() === 'projects') {
     const base = (v('sbom-source') || '.').replace(/[\\/]+$/, '');
     const sep = base.includes('\\') ? '\\' : '/';
-    const parts = ids.map(path => {
+    const parts = ids.map(key => {
+      const [path, sid] = splitItemKey(key);
       const pj = projectOf(path);
+      const t = pj && (pj.techs || []).find(x => x.id === sid);
       const src = path === '.' ? base : base + sep + path;
-      const head = '# --- ' + (path === '.' ? 'root' : path) + ' · ' + (pj && pj.main ? pj.main : 'no stack') + ' ---\n';
-      return head + (pj && pj.mainId ? buildCmdAutoFor(mode, pj.mainId, src) : '# no stack to scan');
+      const head = '# --- ' + (path === '.' ? 'root' : path) + ' · ' + (t ? t.label : sid) + ' ---\n';
+      return head + buildCmdAutoFor(mode, sid, src);
     });
     return parts.join('\n\n') + '\n\n# layout: ' + (layoutChoice() || 'not chosen yet (combined or separate)');
   }

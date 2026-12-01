@@ -35,8 +35,11 @@ type autoRequest struct {
 	// Stacks to scan (ids). Empty means the dominant stack only.
 	Stacks []string `json:"stacks"`
 	// Projects to scan (folder names, "." for the root). Each project is scanned
-	// with its own main stack. When set, Stacks is ignored.
+	// with its own main stack. Used when Items is empty.
 	Projects []string `json:"projects"`
+	// Items are the technologies to scan, as "project|stackId". When set, Projects
+	// and Stacks are ignored.
+	Items []string `json:"items"`
 	// EnrichByTag holds CERT-In overrides for one SBOM, keyed by its provenance tag.
 	EnrichByTag map[string]bomgen.EnrichParams `json:"enrichByTag"`
 	// Layout for several stacks: "combined" (one BOM) or "separate" (one BOM each).
@@ -173,8 +176,8 @@ func (s *Server) handleSBOMAuto(w http.ResponseWriter, r *http.Request) {
 		flush()
 		return
 	}
-	if len(req.Projects) > 0 {
-		runProjects(ctx, req, root, send, flush)
+	if len(req.Items) > 0 || len(req.Projects) > 0 {
+		runItems(ctx, req, root, send, flush)
 		flush()
 		return
 	}

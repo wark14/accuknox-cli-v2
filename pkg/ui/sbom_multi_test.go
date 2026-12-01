@@ -146,3 +146,19 @@ func TestProjectReportsNameMainStackPerProject(t *testing.T) {
 		t.Error("projectTag")
 	}
 }
+
+func TestItemTagAndParse(t *testing.T) {
+	if got := itemTag(".", "go"); got != "root-go" {
+		t.Errorf("root item tag = %q", got)
+	}
+	if got := itemTag("api", "python"); got != "api-python" {
+		t.Errorf("item tag = %q", got)
+	}
+	path, id, ok := parseItem("api|python")
+	if !ok || path != "api" || id != "python" {
+		t.Errorf("parseItem = %q %q %v", path, id, ok)
+	}
+	if _, _, ok := parseItem("api"); ok {
+		t.Error("an item without a technology must be rejected")
+	}
+}

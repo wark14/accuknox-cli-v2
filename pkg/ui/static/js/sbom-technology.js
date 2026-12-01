@@ -16,49 +16,70 @@ function stackLabelOf(id) {
 }
 /* The picker lists projects when the folder holds more than one, and stacks otherwise. */
 function pickMode() { return window._sbomPickMode || 'stacks'; }
+/* Items are the technologies inside each project. A key is "path|stackId". */
+function itemKey(path, id) { return path + '|' + id; }
+function splitItemKey(key) { const i = key.indexOf('|'); return i < 0 ? [key, ''] : [key.slice(0, i), key.slice(i + 1)]; }
+function allItemKeys() {
+  const out = [];
+  for (const p of ((window._sbomDetect || {}).projects || [])) {
+    for (const t of (p.techs || [])) out.push(itemKey(p.path, t.id));
+  }
+  return out;
+}
 function renderPicks(data) {
   const projects = data.projects || [];
   window._sbomPickMode = projects.length > 1 ? 'projects' : 'stacks';
   const head = document.querySelector('#sbom-stack-wrap > label');
-  if (head && head.firstChild) head.firstChild.textContent = pickMode() === 'projects' ? 'Projects to scan ' : 'Technologies to scan ';
-  if (pickMode() === 'projects') renderProjectPicks(projects);
+  if (head && head.firstChild) head.firstChild.textContent = pickMode() === 'projects' ? 'Technologies to scan, by project ' : 'Technologies to scan ';
+  if (pickMode() === 'projects') renderItemPicks(projects);
   else renderStackPicks(data.stacks || []);
   renderOverrideEditors(selectedStackIds());
-}
-function dominantPickValue() {
-  if (pickMode() !== 'projects') return dominantStackId();
-  const top = ((window._sbomDetect || {}).projects || []).slice().sort((a, b) => b.files - a.files)[0];
-  return top ? top.path : null;
 }
 function projectOf(path) {
   return ((window._sbomDetect || {}).projects || []).find(p => p.path === path) || null;
 }
-/* One checkbox per project. The project with the most files is preselected. */
-function renderProjectPicks(projects) {
+/* One group per project, with a checkbox for each technology in it. All are selected by default;
+   a choice the user made is kept while the folder is detected again. */
+function renderItemPicks(projects) {
   const wrap = document.getElementById('sbom-stack-wrap');
   const box = document.getElementById('sbom-stack-picks');
   if (!wrap || !box) return;
+  const all = allItemKeys();
   const prev = window._sbomPicked || new Set();
-  let picked = new Set(projects.filter(p => prev.has(p.path)).map(p => p.path));
-  if (!picked.size) picked = new Set([dominantPickValue()]);
+  let picked = new Set(all.filter(k => prev.has(k)));
+  if (!picked.size) picked = new Set(all);
   window._sbomPicked = picked;
   box.innerHTML = '';
   for (const p of projects) {
-    const lab = document.createElement('label');
-    lab.className = 'stack-pick' + (picked.has(p.path) ? ' on' : '');
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.value = p.path;
-    cb.checked = picked.has(p.path);
-    cb.addEventListener('change', onStackPickChange);
-    const name = document.createElement('span');
-    name.className = 'stack-pick-name';
-    name.textContent = p.path === '.' ? 'Project at the root' : p.path;
-    const meta = document.createElement('span');
-    meta.className = 'stack-pick-meta';
-    meta.textContent = (p.main || 'no stack') + ' · ' + p.files + ' files';
-    lab.append(cb, name, meta);
-    box.appendChild(lab);
+    const group = document.createElement('div');
+    group.className = 'item-group';
+    const gh = document.createElement('div');
+    gh.className = 'item-group-head';
+    gh.textContent = (p.path === '.' ? 'Project at the root' : p.path) + ' · ' + p.files + ' files';
+    group.appendChild(gh);
+    const row = document.createElement('div');
+    row.className = 'stack-picks';
+    for (const t of (p.techs || [])) {
+      const key = itemKey(p.path, t.id);
+      const lab = document.createElement('label');
+      lab.className = 'stack-pick' + (picked.has(key) ? ' on' : '');
+      lab.dataset.main = t.dominant ? '1' : '0';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = key;
+      cb.checked = picked.has(key);
+      cb.addEventListener('change', onStackPickChange);
+      const name = document.createElement('span');
+      name.className = 'stack-pick-name';
+      name.textContent = t.label;
+      const meta = document.createElement('span');
+      meta.className = 'stack-pick-meta';
+      meta.textContent = (t.files || 0) + ' files' + (t.dominant ? ' · main' : '');
+      lab.append(cb, name, meta);
+      row.appendChild(lab);
+    }
+    group.appendChild(row);
+    box.appendChild(group);
   }
   wrap.style.display = '';
   syncLayoutVisibility();
@@ -104,11 +125,11 @@ function onStackPickChange() {
   paintPrereqs();
 }
 
-/* Stack ids that will be scanned: the picked stacks, or the main stack of each picked project. */
+/* Stack ids that will be scanned: the picked stacks, or the technology of each picked item. */
 function scannedStackIds() {
   const picked = selectedStackIds();
   if (pickMode() !== 'projects') return picked;
-  return picked.map(path => { const pj = projectOf(path); return pj ? pj.mainId : null; }).filter(Boolean);
+  return picked.map(key => splitItemKey(key)[1]).filter(Boolean);
 }
 
 /* Requirement colours: met is green; a missing requirement is red or amber only for a
@@ -170,7 +191,10 @@ function selectAllStacks() {
   onStackPickChange();
 }
 function selectDominantStack() {
-  document.querySelectorAll('#sbom-stack-picks input').forEach(i => { i.checked = i.value === dominantPickValue(); });
+  document.querySelectorAll('#sbom-stack-picks input').forEach(i => {
+    const lab = i.closest('label');
+    i.checked = pickMode() === 'projects' ? !!(lab && lab.dataset.main === '1') : i.value === dominantStackId();
+  });
   onStackPickChange();
 }
 function onLayoutChange() {

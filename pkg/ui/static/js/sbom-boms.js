@@ -23,12 +23,18 @@ function bomEl(tag, cls, text) {
 }
 
 /* Tag an SBOM is known by (matches the backend's provenance tag). */
-function overrideTagFor(id) { return id === '.' ? 'root' : id; }
+function overrideTagFor(id) {
+  if (pickMode() !== 'projects') return id;
+  const [path, sid] = splitItemKey(id);
+  return (path === '.' ? 'root' : path) + '-' + sid;   // same tag the backend uses
+}
 
 function pickLabelFor(id) {
   if (pickMode() === 'projects') {
-    const pj = projectOf(id);
-    return (id === '.' ? 'Project at the root' : id) + (pj && pj.main ? ' · ' + pj.main : '');
+    const [path, sid] = splitItemKey(id);
+    const pj = projectOf(path);
+    const t = pj && (pj.techs || []).find(x => x.id === sid);
+    return (path === '.' ? 'Project at the root' : path) + ' · ' + (t ? t.label : sid);
   }
   return stackLabelOf(id);
 }
