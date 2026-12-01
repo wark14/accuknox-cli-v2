@@ -258,6 +258,118 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
 ::-webkit-scrollbar{width:5px;height:5px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.install-box{border:1px solid rgba(47,125,91,.55);border-left:5px solid #2f7d5b;background:rgba(47,125,91,.07);border-radius:8px;padding:10px 14px;margin:6px 0 12px;font-size:12.5px;line-height:1.5}
+.install-box.on{background:rgba(47,125,91,.16)}
+.install-title{font-weight:700;margin-bottom:4px}
+.install-row{margin:3px 0}
+.tech-card > summary{list-style:none;cursor:pointer}
+.tech-card > summary::-webkit-details-marker{display:none}
+.tech-card > summary::before{content:"▸";display:inline-block;margin-right:8px;color:#6b7280;transition:transform .15s}
+.tech-card[open] > summary::before{transform:rotate(90deg)}
+.tech-card:not(.tech-card-selected){opacity:.78}
+
+.stack-actions{display:flex;gap:8px;margin:4px 0 8px}
+.stack-actions button{padding:5px 10px;border:1px solid var(--border,#ccc);border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.stack-picks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.stack-pick{display:inline-flex;gap:8px;align-items:center;padding:7px 11px;border:1px solid var(--border,#ccc);border-radius:8px;cursor:pointer}
+.stack-pick.on{border-color:#2f7d5b;background:rgba(47,125,91,.12)}
+.stack-pick-name{font-weight:600}
+.stack-pick-meta{font-size:12px;opacity:.7}
+.layout-pick{border:1px solid rgba(47,125,91,.55);border-left:5px solid #2f7d5b;border-radius:8px;padding:10px 14px;margin:8px 0;font-size:13px}
+.layout-pick label{display:block;margin:4px 0;cursor:pointer}
+.layout-title{font-weight:700;margin-bottom:4px}
+.layout-note{opacity:.8;margin-top:6px;font-size:12.5px}
+.bom-pick-row{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13px}
+.bom-pick{padding:6px 8px;border:1px solid var(--border,#ccc);border-radius:6px;background:transparent;color:inherit;font:inherit}
+.tech-missing{color:#b54708;font-size:12.5px;margin-top:3px}
+.tech-tools{float:right;display:inline-flex;gap:6px}
+.tech-files-box{margin:10px 0 4px;border:1px solid var(--border);border-radius:8px}
+.tech-files-box > summary{cursor:pointer;padding:7px 10px;font-weight:600;font-size:12.5px}
+.tech-files-bar{padding:0 10px 6px}
+.tech-files-scroll{max-height:220px;overflow:auto;border-top:1px solid var(--border);padding:6px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.tech-file-row{white-space:nowrap;padding:1px 0}
+.sbom-cards{margin-top:14px}
+.bom-batch{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px}
+.bom-note{opacity:.75;font-size:12.5px}
+.bom-btn{padding:6px 11px;border:1px solid var(--border);border-radius:7px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.bom-btn:hover{border-color:#2f7d5b}
+.bom-btn:disabled{opacity:.6;cursor:default}
+.bom-card{border:1px solid var(--border);border-radius:10px;margin:10px 0;background:transparent}
+.bom-card > summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:11px 14px}
+.bom-card > summary::-webkit-details-marker{display:none}
+.bom-card > summary::before{content:'\25B8';color:var(--text-muted,#6b7280)}
+.bom-card[open] > summary::before{content:'\25BE'}
+.bom-idx{font-weight:700}
+.bom-name{font-family:ui-monospace,monospace;font-size:12.5px;overflow-wrap:anywhere}
+.bom-meta{opacity:.75;font-size:12.5px;margin-left:auto}
+.bom-body{padding:0 14px 14px}
+.bom-tech{font-weight:600;margin:4px 0 8px}
+.bom-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.bom-pre{max-height:300px;overflow:auto;background:#0f172a;color:#94a3b8;padding:10px;border-radius:8px;font-size:11.5px;white-space:pre}
+.ovr-title{font-weight:600;margin:6px 0}
+.ovr-item{border:1px solid var(--border);border-radius:9px;margin:6px 0;padding:6px 10px}
+.ovr-item > summary{cursor:pointer;font-weight:600}
+.ovr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 12px;margin:8px 0 4px}
+.ovr-field{display:flex;flex-direction:column;font-size:12px;gap:3px}
+.ovr-field input{padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:inherit;font:inherit}
+.exec-copy{margin-left:8px;padding:2px 9px;border:1px solid var(--border);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:11px;cursor:pointer}
+.exec-copy:hover{border-color:var(--brand)}
+.tip{position:relative}
+.tip::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:min(400px,80vw);padding:10px 12px;border-radius:8px;background:#14213d;color:#fff;font:12px/1.45 system-ui,-apple-system,sans-serif;font-weight:400;white-space:pre-line;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;visibility:hidden;pointer-events:none;transition:none;z-index:50}
+.tip:hover::after,.tip:focus::after{opacity:1;visibility:visible}
+</style>
+<style id="tech-panel-style">
+.tech-panel{border:1px solid var(--border,#ddd);border-radius:12px;padding:14px 16px;margin:12px 0;font-size:13px}
+.tech-title{font-size:15px;font-weight:700;margin-bottom:4px}
+.tech-summary{opacity:.8;margin-bottom:6px}
+.tech-card{border:1px solid var(--border,#ddd);border-left:5px solid #9ca3af;border-radius:10px;padding:12px 14px;margin:10px 0}
+.tech-card-selected{border-left-color:#2f7d5b;background:rgba(47,125,91,.07)}
+.tech-card-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px}
+.tech-name{font-size:15px;font-weight:700;margin-right:4px}
+.tech-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.02em}
+.badge-on{background:#2f7d5b;color:#fff}
+.badge-off{background:rgba(127,127,127,.2)}
+.tech-chip{font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid var(--border,#ccc);opacity:.85}
+.tech-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.65;margin:10px 0 5px}
+.tech-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tech-file{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:2px 7px;border-radius:5px;background:rgba(127,127,127,.15)}
+.tech-prereq{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px dashed rgba(127,127,127,.25)}
+.tech-dot{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;margin-top:1px}
+.tech-prereq.ok .tech-dot{background:#1a7f37}
+.tech-prereq.miss .tech-dot{background:#b42318}
+.tech-prereq.warn .tech-dot{background:#b54708}
+.tech-prereq.idle .tech-dot{background:#9ca3af}
+.tech-prereq.idle{opacity:.8}
+.tech-prereq-name{font-weight:600}
+.tech-req{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-left:8px;padding:1px 6px;border-radius:4px;background:rgba(127,127,127,.18);opacity:.9}
+.tech-prereq-detail{opacity:.85;margin-top:1px}
+.tech-cmd{display:inline-block;margin-top:4px;padding:3px 7px;border-radius:5px;background:rgba(127,127,127,.15);font-size:12px}
+.tech-hash{margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.1)}
+.tech-hash .tech-label{margin:0 6px 0 0;display:inline}
+.tech-warn{color:#b54708}
+.cov-wrap{margin-top:16px;padding:18px;border:1px solid var(--border,#ddd);border-radius:12px;font-size:13px}
+.cov-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.cov-title{font-size:18px;font-weight:700}
+.cov-sub{opacity:.75;margin-top:3px}
+.cov-open{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:112px;padding:12px 14px;border:2px solid #2f7d5b;border-radius:14px;background:rgba(47,125,91,.12);color:#2f7d5b;font:inherit;font-weight:700;cursor:pointer}
+.cov-open:hover{background:rgba(47,125,91,.24)}
+.cov-open:focus-visible{outline:3px solid #2f7d5b;outline-offset:2px}
+.cov-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0 8px}
+.cov-tile{border:1px solid var(--border,#ddd);border-radius:10px;padding:12px 14px}
+.cov-tile-num{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.cov-tile-label{font-weight:600;margin-top:4px}
+.cov-tile-sub{opacity:.75;font-size:12px;margin-top:2px}
+.cov-bar-row{display:grid;grid-template-columns:minmax(160px,240px) 1fr 52px;gap:10px;align-items:center;margin:8px 0}
+.cov-bar-label{opacity:.9}
+.cov-bar-track{height:10px;border-radius:6px;background:rgba(127,127,127,.18);overflow:hidden}
+.cov-bar-track.cov-small{height:8px;min-width:100px}
+.cov-bar-fill{height:100%;background:#2f7d5b;border-radius:6px}
+.cov-bar-pct{text-align:right;font-variant-numeric:tabular-nums}
+.cov-info{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1.5px solid #2f7d5b;border-radius:50%;cursor:help;color:#2f7d5b;font-size:11px;font-weight:700;font-style:normal;margin-left:6px;vertical-align:middle}
+@media (max-width:640px){.cov-bar-row{grid-template-columns:1fr 40px}.cov-bar-row .cov-bar-track{grid-column:1 / -1;order:3}.cov-kv{grid-template-columns:1fr}}
+</style>
+<style id="coverage-style">
+@media (max-width:640px){.cov-bar-row{grid-template-columns:1fr 40px}.cov-bar-row .cov-bar-track{grid-column:1 / -1;order:3}}
 </style>
 </head>
 <body>
@@ -426,7 +538,7 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
       <div class="form-grid">
         <div class="field">
           <label>Source</label>
-          <input type="text" id="sbom-source" placeholder="./  or  nginx:latest" value="."/>
+          <input type="text" id="sbom-source" placeholder="./  or  nginx:latest" value="." oninput="refreshSbomDetect()"/>
           <small>Directory path, container image reference, or archive file</small>
         </div>
         <div class="field">
@@ -447,9 +559,16 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
           <select id="sbom-format">
             <option value="cyclonedx-json">CycloneDX JSON</option>
             <option value="spdx-json">SPDX JSON</option>
-            <option value="syft-json">pkgscan JSON</option>
-            <option value="spdx-tag-value">SPDX Tag-Value</option>
           </select>
+        </div>
+        <div class="field">
+          <label>Scan Mode</label>
+          <select id="sbom-mode" onchange="onSbomModeChange()">
+            <option value="auto">Auto — best engine for this stack</option>
+            <option value="full">Full scan — all engines, merged into one file</option>
+            <option value="legacy">Legacy — format-based engine (existing)</option>
+          </select>
+          <small>Auto stops at the first complete result. Full scan merges every engine.</small>
         </div>
         <div class="field">
           <label>Exclude Patterns <span style="font-weight:400;text-transform:none">(optional)</span></label>
@@ -459,6 +578,7 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
       </div>
 
       <!-- Git repository source fields (shown when Source Scheme = git) -->
+      <div id="sbom-tech-panel" class="tech-panel" style="display:none"></div>
       <div class="form-grid" id="sbom-git-fields" style="display:none">
         <div class="field">
           <label>Git Provider</label>
@@ -480,12 +600,44 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
         </div>
       </div>
 
+      <!-- Technologies: the main one is preselected. Several need a combined or separate choice. -->
+      <div class="field" id="sbom-stack-wrap" style="display:none">
+        <label>Technologies to scan <span style="font-weight:400;text-transform:none">(detected in this folder)</span></label>
+        <div class="stack-actions">
+          <button type="button" onclick="selectAllStacks()">Select all</button>
+          <button type="button" onclick="selectDominantStack()">Only the main one</button>
+        </div>
+        <div class="stack-picks" id="sbom-stack-picks"></div>
+        <div id="sbom-override-host"></div>
+        <div class="layout-pick" id="sbom-layout-wrap" style="display:none">
+          <div class="layout-title">Several technologies selected: how should the SBOM be created?</div>
+          <label><input type="radio" name="sbom-layout" value="combined" onchange="onLayoutChange()"> Combined: one SBOM that includes all of them</label>
+          <label><input type="radio" name="sbom-layout" value="separate" onchange="onLayoutChange()"> Separate: one SBOM per technology</label>
+          <div class="layout-note" id="sbom-layout-note"></div>
+        </div>
+      </div>
+
       <!-- Dependency Depth toggle -->
       <div class="sign-toggle">
         <label class="sign-check"><input type="checkbox" id="sbom-depth" checked onchange="renderActivePreview()">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--brand)"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><path d="M5 8v8"/><path d="M7 6h6a4 4 0 0 1 4 4v0"/><path d="M7 18h6a4 4 0 0 0 4-4"/><circle cx="19" cy="10" r="2"/><circle cx="19" cy="14" r="2"/></svg>
           Dependency Depth <span style="font-weight:400;text-transform:none;color:var(--text-muted)">— include the full dependency graph (deep filesystem scan)</span>
         </label>
+      </div>
+
+      <!-- Install Dependencies: opt-in. The box explains the effect before the user turns it on. -->
+      <div class="sign-toggle">
+        <label class="sign-check"><input type="checkbox" id="sbom-install-deps" onchange="onInstallDepsChange()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--brand)"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          Install Dependencies <span style="font-weight:400;text-transform:none;color:var(--text-muted)">— let the generator install the project's packages first</span>
+        </label>
+      </div>
+      <div class="install-box" id="sbom-install-box">
+        <div class="install-title">What this option does</div>
+        <div class="install-row"><strong>What it does:</strong> runs the project's own package manager in the scanned folder (for example npm, pip or go mod download), so the full dependency tree is on disk before the scan reads it.</div>
+        <div class="install-row"><strong>How long:</strong> under a minute for a small project and several minutes for a large one. A scan is stopped after 30 minutes.</div>
+        <div class="install-row"><strong>What you gain:</strong> fuller licence data and the complete transitive dependency graph. Hashes do not change; they still come from lock files.</div>
+        <div class="install-row"><strong>Before you enable it:</strong> needs network access and the package manager installed on this machine. It writes packages (such as node_modules) into the folder, and the project's install scripts run. Enable it only for code you trust.</div>
       </div>
 
       <!-- CERT-In metadata enrichment (CycloneDX only) -->
@@ -585,7 +737,7 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
           <div class="form-grid">
             <div class="field">
               <label>SBOM Author — Name</label>
-              <input type="text" id="sbom-en-author-name" placeholder="Security Team"/>
+              <input type="text" id="sbom-en-author-name" placeholder="Security Team" value="AccuKnox"/>
             </div>
             <div class="field">
               <label>SBOM Author — Email</label>
@@ -708,7 +860,7 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
         <div class="exec-log-header" onclick="toggleExecLog('sbom')">
           <svg class="exec-log-chevron" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           Execution Log
-          <span class="exec-log-badge" id="sbom-exec-badge"></span>
+          <span class="exec-log-badge" id="sbom-exec-badge"></span><button type="button" class="exec-copy" id="sbom-exec-copy" onclick="event.stopPropagation();copyExecLog('sbom')">Copy logs</button>
         </div>
         <div class="exec-log-body"><div class="exec-log-scroll" id="sbom-exec-log"></div></div>
       </div>
@@ -842,7 +994,7 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
           <div class="exec-log-header" onclick="toggleExecLog('cbom')">
             <svg class="exec-log-chevron" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
             Execution Log
-            <span class="exec-log-badge" id="cbom-exec-badge"></span>
+            <span class="exec-log-badge" id="cbom-exec-badge"></span><button type="button" class="exec-copy" id="cbom-exec-copy" onclick="event.stopPropagation();copyExecLog('cbom')">Copy logs</button>
           </div>
           <div class="exec-log-body"><div class="exec-log-scroll" id="cbom-exec-log"></div></div>
         </div>
@@ -913,7 +1065,7 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
           <div class="exec-log-header" onclick="toggleExecLog('cbom-img')">
             <svg class="exec-log-chevron" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
             Execution Log
-            <span class="exec-log-badge" id="cbom-img-exec-badge"></span>
+            <span class="exec-log-badge" id="cbom-img-exec-badge"></span><button type="button" class="exec-copy" id="cbom-img-exec-copy" onclick="event.stopPropagation();copyExecLog('cbom-img')">Copy logs</button>
           </div>
           <div class="exec-log-body"><div class="exec-log-scroll" id="cbom-img-exec-log"></div></div>
         </div>
@@ -1098,7 +1250,7 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
         <div class="exec-log-header" onclick="toggleExecLog('aibom')">
           <svg class="exec-log-chevron" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           Execution Log
-          <span class="exec-log-badge" id="aibom-exec-badge"></span>
+          <span class="exec-log-badge" id="aibom-exec-badge"></span><button type="button" class="exec-copy" id="aibom-exec-copy" onclick="event.stopPropagation();copyExecLog('aibom')">Copy logs</button>
         </div>
         <div class="exec-log-body"><div class="exec-log-scroll" id="aibom-exec-log"></div></div>
       </div>
@@ -1211,7 +1363,7 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
         <svg width="16" height="16" fill="none" stroke="var(--brand)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
         Git Repository Access
       </div>
-      <div class="card-sub">Personal access tokens for cloning private repositories (github.com / gitlab.com and self-hosted). Stored locally with your other settings.</div>
+      <div class="card-sub">Personal access tokens for cloning private repositories (github.com / gitlab.com and self-hosted), and for SBOM scans, which look up GitHub and hit its rate limit without one. Stored locally with your other settings.</div>
       <div class="form-grid">
         <div class="field">
           <label>GitHub Token</label>
@@ -1448,7 +1600,7 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
       <div class="exec-log-header" onclick="toggleExecLog('vm')">
         <svg class="exec-log-chevron" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         Execution Log
-        <span class="exec-log-badge" id="vm-exec-badge"></span>
+        <span class="exec-log-badge" id="vm-exec-badge"></span><button type="button" class="exec-copy" id="vm-exec-copy" onclick="event.stopPropagation();copyExecLog('vm')">Copy logs</button>
       </div>
       <div class="exec-log-body"><div class="exec-log-scroll" id="vm-exec-log"></div></div>
     </div>
@@ -1506,7 +1658,7 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
         <div class="exec-log-header" onclick="toggleExecLog('probe')">
           <svg class="exec-log-chevron" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           Execution Log
-          <span class="exec-log-badge" id="probe-exec-badge"></span>
+          <span class="exec-log-badge" id="probe-exec-badge"></span><button type="button" class="exec-copy" id="probe-exec-copy" onclick="event.stopPropagation();copyExecLog('probe')">Copy logs</button>
         </div>
         <div class="exec-log-body"><div class="exec-log-scroll" id="probe-exec-log"></div></div>
       </div>
@@ -1572,7 +1724,7 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
         <div class="exec-log-header" onclick="toggleExecLog('scan')">
           <svg class="exec-log-chevron" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           Execution Log
-          <span class="exec-log-badge" id="scan-exec-badge"></span>
+          <span class="exec-log-badge" id="scan-exec-badge"></span><button type="button" class="exec-copy" id="scan-exec-copy" onclick="event.stopPropagation();copyExecLog('scan')">Copy logs</button>
         </div>
         <div class="exec-log-body"><div class="exec-log-scroll" id="scan-exec-log"></div></div>
       </div>
@@ -1586,6 +1738,9 @@ pre,code{font-family:'SF Mono','Fira Code',Consolas,monospace}
 </main><!-- /main -->
 </div><!-- /app -->
 
+<script src="/js/sbom-coverage.js"></script>
+<script src="/js/sbom-technology.js"></script>
+<script src="/js/sbom-boms.js"></script>
 <script>
 'use strict';
 /* ── State ─────────────────────────────────────────────────────────────────── */
@@ -1902,7 +2057,7 @@ function sseRun(url, body, progPrefix, onComplete, onError) {
             if (ev === 'progress') showProgress(progPrefix, data.percent, data.message);
             else if (ev === 'complete') { delete _controllers[progPrefix]; completeProgress(progPrefix); onComplete(data); }
             else if (ev === 'error') { delete _controllers[progPrefix]; errorProgress(progPrefix, data.message); onError(data.message); }
-            else if (ev === 'log') { appendExecLog(progPrefix, data.line); onComplete({ log: data.line }); }
+            else if (ev === 'log') { appendExecLog(progPrefix, data.line, /^[⚠✗]/.test(data.line)); }
           });
           pump();
         }).catch(err => {
@@ -2084,24 +2239,8 @@ function updateEnrichStatus() {
 }
 
 /* ── SBOM ──────────────────────────────────────────────────────────────────── */
-function runSBOM() {
-  if (_cmdLocked['sbom']) { runEditedCmd('sbom-btn','sbom-stop','sbom', document.getElementById('preview-sbom')?.value||''); return; }
-  opStart('sbom-btn', 'sbom-stop');
-  clearOutput('sbom');
-  showSignResult('sbom', {});
-  showProgress('sbom', 5, 'Initialising…');
-  sseRun('/api/sbom/generate', {
-    source:  v('sbom-source') || '.',
-    scheme:  v('sbom-scheme'),
-    format:  v('sbom-format') || 'cyclonedx-json',
-    exclude: v('sbom-exclude'),
-    depth:   !!document.getElementById('sbom-depth')?.checked,
-    git: {
-      provider: v('sbom-git-provider') || 'github',
-      token:    v('sbom-git-token'),
-      ref:      v('sbom-git-ref'),
-    },
-    enrich: {
+function sbomEnrichParams() {
+  return {
       authorName:   v('sbom-en-author-name'),
       authorEmail:  v('sbom-en-author-email'),
       supplierName: v('sbom-en-supplier-name'),
@@ -2129,7 +2268,28 @@ function runSBOM() {
       patchStatus:  v('sbom-en-patch'),
       usageRestrictions: v('sbom-en-usage'),
       notes:        v('sbom-en-notes'),
+  };
+}
+
+function runSBOM() {
+  if (_cmdLocked['sbom']) { runEditedCmd('sbom-btn','sbom-stop','sbom', document.getElementById('preview-sbom')?.value||''); return; }
+  if ((v('sbom-mode') || 'auto') !== 'legacy') { runSbomAuto(); return; }
+  opStart('sbom-btn', 'sbom-stop');
+  clearOutput('sbom');
+  showSignResult('sbom', {});
+  showProgress('sbom', 5, 'Initialising…');
+  sseRun('/api/sbom/generate', {
+    source:  v('sbom-source') || '.',
+    scheme:  v('sbom-scheme'),
+    format:  v('sbom-format') || 'cyclonedx-json',
+    exclude: v('sbom-exclude'),
+    depth:   !!document.getElementById('sbom-depth')?.checked,
+    git: {
+      provider: v('sbom-git-provider') || 'github',
+      token:    v('sbom-git-token'),
+      ref:      v('sbom-git-ref'),
     },
+    enrich: sbomEnrichParams(),
     ...getSignParams('sbom'),
   },
   'sbom',
@@ -2148,6 +2308,95 @@ function runSBOM() {
   },
   err => { showOutput('sbom', '⚠ Error: ' + err); opEnd('sbom-btn', 'sbom-stop'); });
 }
+
+/* Coverage summary shown in the SBOM output panel after generation. */
+/* Auto and full-scan SBOM path (POST /api/sbom/auto). */
+function runSbomAuto() {
+  const mode = v('sbom-mode') || 'auto';
+  const picked = selectedStackIds();
+  if (picked.length > 1 && !layoutChoice()) {
+    showOutput('sbom', '⚠ More than one technology is selected. Choose Combined or Separate first.');
+    return;
+  }
+  opStart('sbom-btn', 'sbom-stop');
+  clearOutput('sbom');
+  showSignResult('sbom', {});
+  showProgress('sbom', 5, 'Initialising…');
+  sseRun('/api/sbom/auto', {
+    path:    v('sbom-source') || '.',
+    format:  v('sbom-format') || 'cyclonedx-json',
+    mode:    mode,
+    exclude: v('sbom-exclude'),
+    enrich:  sbomEnrichParams(),
+    installDeps: !!document.getElementById('sbom-install-deps')?.checked,
+    enrichByTag: overridesFor(picked),
+    stacks:  pickMode() === 'projects' ? [] : picked,
+    projects: pickMode() === 'projects' ? picked : [],
+    layout:  layoutChoice(),
+    ...getSignParams('sbom'),
+  },
+  'sbom',
+  data => {
+    counters.sbom++;
+    document.getElementById('dash-sbom').textContent = counters.sbom;
+    if (data.boms && data.boms.length > 1) renderBomChoice(data.boms);
+    else { removeBomChoice(); showSbomResult(data); }
+    saveCounters();
+    opEnd('sbom-btn', 'sbom-stop');
+  },
+  err => { showOutput('sbom', '⚠ Error: ' + err); opEnd('sbom-btn', 'sbom-stop'); });
+}
+
+/* Shows one SBOM: its output, validation, coverage and the report data. */
+function showSbomResult(data) {
+  window._sbomReportDetect = data.detect || window._sbomDetect || {};
+  showOutput('sbom', data.result || '(no output)');
+  if (data.fileName) _bomFilenames.sbom = data.fileName;
+  const cnt = document.getElementById('sbom-count');
+  if (cnt) {
+    const parts = [];
+    if (data.stack) parts.push(data.stack.label);
+    if (data.count !== undefined) parts.push(data.count + ' components');
+    if (data.engine && data.engine !== 'combined') parts.push('engine: ' + data.engine);
+    if (data.engine === 'combined') parts.push('combined');
+    if (data.cached) parts.push('from stored result');
+    if (data.valid === false) parts.push('INVALID');
+    cnt.textContent = parts.join(' · ');
+    cnt.className = 'badge ' + (data.valid === false ? 'badge-warn' : 'badge-info');
+  }
+  showValidation('sbom', data.validation);
+  window._sbomMeta = { path: v('sbom-source') || '.', mode: v('sbom-mode') || 'auto', format: v('sbom-format') || 'cyclonedx-json',
+    stack: data.stack ? data.stack.label : null, layout: data.layout || 'single', count: data.count, valid: data.valid,
+    cached: !!data.cached, at: new Date().toISOString() };
+  renderCoverage(data.coverage);
+  showSignResult('sbom', data);
+  if (data.validationLog) showOutput('sbom', (data.result || '') + '\n\n⚠ Validation errors written to: ' + data.validationLog);
+  showPublishPanel('sbom', data.result || '');
+}
+
+function onInstallDepsChange() {
+  const on = !!document.getElementById('sbom-install-deps')?.checked;
+  document.getElementById('sbom-install-box')?.classList.toggle('on', on);
+  renderActivePreview();
+}
+
+/* Format options that exist only for the legacy path are hidden in auto/full. */
+function onSbomModeChange() {
+  const mode = v('sbom-mode') || 'auto';
+  const sel = document.getElementById('sbom-format');
+  if (sel) {
+    const legacyOnly = ['syft-json', 'spdx-tag-value'];
+    for (const opt of sel.options) {
+      const hide = mode !== 'legacy' && legacyOnly.includes(opt.value);
+      opt.disabled = hide;
+      opt.hidden = hide;
+      if (hide && opt.selected) sel.value = 'cyclonedx-json';
+    }
+  }
+  renderActivePreview();
+  refreshSbomDetect();
+}
+
 
 /* Render a CycloneDX validation badge next to the component count. */
 function showValidation(key, val) {
@@ -2396,7 +2645,7 @@ function appendExecLog(prefix, line, isErr) {
   if (!wrap || !log) return;
   // Show collapsed on first line (user can expand by clicking the header).
   if (!wrap.classList.contains('show')) {
-    wrap.classList.add('show');
+    wrap.classList.add('show', 'open');
     _execCounts[prefix] = 0;
   }
   const div = document.createElement('div');
@@ -2408,6 +2657,25 @@ function appendExecLog(prefix, line, isErr) {
   if (badge) badge.textContent = _execCounts[prefix];
 }
 
+function copyExecLog(prefix) {
+  const log = document.getElementById(`${prefix}-exec-log`);
+  if (!log) return;
+  const text = log.innerText;
+  const done = () => {
+    const b = document.getElementById(`${prefix}-exec-copy`);
+    if (b) { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy logs'; }, 1200); }
+  };
+  const fallback = () => {
+    const t = document.createElement('textarea');
+    t.value = text;
+    document.body.appendChild(t);
+    t.select();
+    try { document.execCommand('copy'); done(); } catch (e) { /* copy not permitted */ }
+    t.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
 function toggleExecLog(prefix) {
   const wrap = document.getElementById(`${prefix}-exec-wrap`);
   if (wrap) wrap.classList.toggle('open');
@@ -2465,7 +2733,86 @@ function onSbomSchemeChange() {
 }
 
 function renderActivePreview() {
-  if (!_cmdLocked['sbom']) updatePreview('sbom', buildCmdSBOM());
+  if (!_cmdLocked['sbom']) {
+    const mode = v('sbom-mode') || 'auto';
+    updatePreview('sbom', mode === 'legacy' ? buildCmdSBOM() : buildCmdAuto(mode));
+  }
+}
+
+/* CycloneDX project type per stack, mirrors bomgen.Stack.CDXType. */
+const _cdxType = {npm:'js', dotnet:'dotnet', python:'python', go:'go', java:'java', php:'php', ruby:'ruby', c:'c'};
+
+/* Exact knoxctl commands for auto (first engine that completes) and full (all engines, merged). */
+function buildCmdAuto(mode) {
+  const ids = selectedStackIds();
+  if (pickMode() === 'projects') {
+    const base = (v('sbom-source') || '.').replace(/[\\/]+$/, '');
+    const sep = base.includes('\\') ? '\\' : '/';
+    const parts = ids.map(path => {
+      const pj = projectOf(path);
+      const src = path === '.' ? base : base + sep + path;
+      const head = '# --- ' + (path === '.' ? 'root' : path) + ' · ' + (pj && pj.main ? pj.main : 'no stack') + ' ---\n';
+      return head + (pj && pj.mainId ? buildCmdAutoFor(mode, pj.mainId, src) : '# no stack to scan');
+    });
+    return parts.join('\n\n') + '\n\n# layout: ' + (layoutChoice() || 'not chosen yet (combined or separate)');
+  }
+  if (ids.length <= 1) return buildCmdAutoFor(mode, ids[0] || dominantStackId());
+  const parts = ids.map(id => '# --- ' + stackLabelOf(id) + ' ---\n' + buildCmdAutoFor(mode, id));
+  return parts.join('\n\n') + '\n\n# layout: ' + (layoutChoice() || 'not chosen yet (combined or separate)');
+}
+
+function buildCmdAutoFor(mode, stackId, srcOverride) {
+  const fmt = v('sbom-format') || 'cyclonedx-json';
+  const spdx = fmt.startsWith('spdx');
+  const src = srcOverride || v('sbom-source') || '.';
+  const excl = v('sbom-exclude');
+  const exclArr = excl ? excl.split(',').map(p => p.trim()).filter(Boolean) : [];
+  const out = spdx ? 'sbom.spdx.json' : 'sbom.cdx.json';
+  const base = src.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || 'project';
+
+  const engineCmd = (engine) => {
+    if (engine === 'sbomgen') {
+      if (spdx) return null;
+      return fmtCmd(['knoxctl sbomgen', '-t ' + (_cdxType[stackId] || 'js'), '--spec-version 1.6',
+        (document.getElementById('sbom-install-deps')?.checked ? '--install-deps' : '--no-install-deps'), '-o ' + out, shellQ(src)]);
+    }
+    if (engine === 'imgscan') {
+      const parts = ['knoxctl imgscan fs', '--scanners license', '--list-all-pkgs',
+        '--format ' + (spdx ? 'spdx-json' : 'cyclonedx'), '--output ' + out, shellQ(src)];
+      exclArr.forEach(p => parts.splice(parts.length - 1, 0, '--skip-dirs ' + shellQ(p)));
+      return fmtCmd(parts);
+    }
+    const parts = ['knoxctl pkgscan scan', shellQ('dir:' + src),
+      '-o ' + (spdx ? 'spdx-json' : 'cyclonedx-json') + '=' + out, '--source-name ' + shellQ(base)];
+    exclArr.forEach(p => parts.push('--exclude ' + shellQ(p)));
+    return fmtCmd(parts);
+  };
+
+  // Engine order matches the backend: stack default first, then sbomgen, imgscan, pkgscan.
+  let order = ['sbomgen', 'imgscan', 'pkgscan'];
+  const primary = (stackId === 'rust' || stackId === 'dart') ? 'pkgscan'
+    : (stackId === 'container') ? 'imgscan' : 'sbomgen';
+  order = [primary].concat(order.filter(e => e !== primary));
+
+  const lines = [];
+  if (mode === 'full') {
+    lines.push('# Full scan: run every engine that supports this format, then merge into one file');
+    let n = 0;
+    const labels = ['primary', 'secondary', 'tertiary'];
+    for (const e of order) {
+      const c = engineCmd(e);
+      if (!c) continue;
+      lines.push('# ' + labels[n++]);
+      lines.push(c);
+    }
+    lines.push('# merge -> ' + out + ' (' + (spdx ? 'SPDX' : 'CycloneDX 1.6') + ')');
+  } else {
+    lines.push('# Auto: run the first engine; move to the next only if the result is incomplete');
+    lines.push(engineCmd(order[0]) || '# (no CycloneDX generator for this format)');
+    const rest = order.slice(1).filter(e => engineCmd(e));
+    if (rest.length) lines.push('# fallback if incomplete: ' + rest.join(', '));
+  }
+  return lines.join('\n');
 }
 
 function buildCmdSBOM() {
@@ -3071,7 +3418,7 @@ function v(id) { const el = document.getElementById(id); return el ? el.value.tr
     updateEnrichStatus();
   }
   // Wire up command previews — each watches its own card container.
-  watchPreview('sec-sbom',    buildCmdSBOM,    'sbom');
+  watchPreview('sec-sbom',    () => { const m = v('sbom-mode') || 'auto'; return m === 'legacy' ? buildCmdSBOM() : buildCmdAuto(m); }, 'sbom');
   watchPreview('cbom-source-panel', buildCmdCBOMSrc, 'cbom-src');
   watchPreview('cbom-image-panel',  buildCmdCBOMImg, 'cbom-img');
   watchPreview('sec-aibom',   buildCmdAIBOM,   'aibom');

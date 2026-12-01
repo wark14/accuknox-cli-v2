@@ -46,3 +46,12 @@ knoxctl
 !docker-compose_image-scanner.yaml
 rra
 accuknox/
+
+# Offline tool binaries staged by the release build (embedded via go:embed)
+pkg/tools/bins/sbomgen
+pkg/tools/bins/pkgscan
+
+# Download cache used by scripts/stagetools
+.cache/
+pkg/tools/bins/cyclonedx
+pkg/tools/bins/*.exe

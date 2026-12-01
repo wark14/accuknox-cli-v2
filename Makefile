@@ -4,7 +4,8 @@ CURDIR     := $(shell pwd)
 INSTALLDIR := $(shell go env GOPATH)/bin/
 GOOS   ?= $(shell go env GOOS)
 GOARCH ?= $(shell go env GOARCH)
-export GOEXPERIMENT=jsonv2
+# GOEXPERIMENT=jsonv2 is set per command below. Exporting it for every command
+# breaks the toolchain switch to the Go version named in go.mod.
 
 # Required so Go bypasses the public module proxy for private accuknox packages.
 export GOPRIVATE = github.com/accuknox/*
@@ -25,6 +26,7 @@ RRADIR      := $(CURDIR)/pkg/vm
 CBOMDIR     := $(CURDIR)/pkg/cbom
 # Compile trivy submodule beforehand for embedding in Knoxctl (as imgscan)
 IMGSCANDIR  := $(CURDIR)/pkg/imagescan
+BINSDIR     := $(CURDIR)/pkg/tools/bins
 
 # Resolve the imgscan binary name (imgscan.exe on Windows, imgscan elsewhere)
 ifeq ($(GOOS),windows)
@@ -35,28 +37,30 @@ endif
 
 .DEFAULT_GOAL := build
 
+# Version information for the binary. Replaces govvv, which is not needed here.
+GIT_SUMMARY := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+BUILD_DATE  := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
+VERSION_PKG := github.com/accuknox/accuknox-cli-v2/pkg/version
+GIT_INFO    := -X $(VERSION_PKG).GitSummary=$(GIT_SUMMARY) -X $(VERSION_PKG).BuildDate=$(BUILD_DATE)
+
+# Stage the downloaded tools first: this step clears the bins directory of
+# earlier downloads, so the built-in imgscan binary is written after it.
 prebuild:
 	git submodule update --init --recursive
 	cd $(RRADIR)/RRA; go mod tidy; CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -ldflags "-w -s ${GIT_INFO}" -o $(RRADIR)/rra-agent
 	cd $(CBOMDIR)/cbomkit-theia; go mod tidy; CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -ldflags "-w -s" -o $(CBOMDIR)/cbomkit-theia-bin
-	cd $(IMGSCANDIR)/trivy; go mod tidy; CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -ldflags "-w -s" -o $(CURDIR)/pkg/tools/bins/$(IMGSCAN_BIN) ./cmd/trivy/
-	touch $(CURDIR)/pkg/tools/bins/placeholder
-
-ifeq (, $(shell which govvv))
-$(shell go install github.com/ahmetb/govvv@latest)
-endif
-
-PKG      := $(shell go list ./pkg/version)
-GIT_INFO := $(shell govvv -flags -pkg $(PKG))
+	go run ./scripts/stagetools -os $(GOOS) -arch $(GOARCH) -bins $(BINSDIR)
+	cd $(IMGSCANDIR)/trivy; go mod tidy; GOEXPERIMENT=jsonv2 CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -ldflags "-w -s" -o $(BINSDIR)/$(IMGSCAN_BIN) ./cmd/trivy/
+	touch $(BINSDIR)/placeholder
 
 .PHONY: build
 build: prebuild
 
-	cd $(CURDIR); go mod tidy; CGO_ENABLED=0 go build -ldflags "-w -s ${GIT_INFO}" -o knoxctl
+	cd $(CURDIR); go mod tidy; GOEXPERIMENT=jsonv2 CGO_ENABLED=0 go build -ldflags "-w -s ${GIT_INFO}" -o knoxctl
 
 .PHONY: debug
 debug: prebuild
-	cd $(CURDIR); go mod tidy; CGO_ENABLED=0 go build -ldflags "${GIT_INFO}" -o knoxctl
+	cd $(CURDIR); go mod tidy; GOEXPERIMENT=jsonv2 CGO_ENABLED=0 go build -ldflags "${GIT_INFO}" -o knoxctl
 
 .PHONY: install
 install: prebuild build

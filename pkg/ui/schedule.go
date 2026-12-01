@@ -210,6 +210,7 @@ func generateSBOMBytes(ctx context.Context, params bomgen.SBOMParams, g gitReq, 
 	defer func() { _ = os.RemoveAll(tmpDir) }()
 	outFile := filepath.Join(tmpDir, "sbom.json")
 
+	origSource := params.Source
 	if params.Scheme == "git" {
 		dir, err := cloneGitSource(ctx, params.Source, g, tmpDir, logw)
 		if err != nil {
@@ -217,6 +218,7 @@ func generateSBOMBytes(ctx context.Context, params bomgen.SBOMParams, g gitReq, 
 		}
 		params.Source = dir
 		params.Scheme = ""
+		params.SourceName = bomgen.RepoNameFromURL(origSource)
 	}
 
 	args := bomgen.SBOMArgs(params, outFile)

@@ -21,6 +21,24 @@ type SBOMParams struct {
 	// Depth enables a deep filesystem scan that includes the full dependency
 	// graph (where the chosen output format supports it).
 	Depth bool `json:"depth"`
+	// SourceName overrides the name recorded in the SBOM. Git sources are
+	// cloned into a temp folder, so the folder name is not the project name.
+	SourceName string `json:"-"`
+}
+
+// RepoNameFromURL returns the repository name from a git URL, for example
+// "https://github.com/acme/widgets.git" -> "widgets". It returns "" when no
+// name can be derived.
+func RepoNameFromURL(raw string) string {
+	s := strings.TrimSpace(raw)
+	s = strings.TrimSuffix(strings.TrimRight(s, "/"), ".git")
+	if i := strings.LastIndexAny(s, "/:"); i >= 0 {
+		s = s[i+1:]
+	}
+	if s == "" || s == "." {
+		return ""
+	}
+	return s
 }
 
 // depthFormat maps a UI output-format value to the equivalent deep-scan format,
@@ -73,7 +91,9 @@ func SBOMArgs(p SBOMParams, outFile string) []string {
 	if scheme == "" {
 		scheme = "dir"
 	}
-	if scheme == "dir" || scheme == "file" || scheme == "oci-dir" || scheme == "oci-archive" {
+	if p.SourceName != "" {
+		args = append(args, "--source-name", p.SourceName)
+	} else if scheme == "dir" || scheme == "file" || scheme == "oci-dir" || scheme == "oci-archive" {
 		if name := filepath.Base(p.Source); name != "" && name != "." {
 			args = append(args, "--source-name", name)
 		}

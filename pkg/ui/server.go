@@ -9,6 +9,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"github.com/accuknox/accuknox-cli-v2/pkg/tools"
 	"io"
 	"io/fs"
 	"mime/multipart"
@@ -175,6 +176,8 @@ func (s *Server) registerRoutes() {
 
 	// API — SBOM
 	s.mux.HandleFunc("/api/sbom/generate", cors(s.handleSBOM))
+	s.mux.HandleFunc("/api/sbom/detect", cors(s.handleSBOMDetect))
+	s.mux.HandleFunc("/api/sbom/auto", cors(s.handleSBOMAuto))
 	s.mux.HandleFunc("/api/sbom/publish", cors(func(w http.ResponseWriter, r *http.Request) {
 		s.handlePublishBOM(w, r, "sbom")
 	}))
@@ -614,6 +617,7 @@ func (s *Server) handleSBOM(w http.ResponseWriter, r *http.Request) {
 		}
 		params.Source = cloneDir
 		params.Scheme = ""
+		params.SourceName = bomgen.RepoNameFromURL(req.Source)
 	}
 
 	args := bomgen.SBOMArgs(params, outFile)
@@ -754,6 +758,16 @@ func resolveCycloneDX() string {
 	if override := os.Getenv("KNOXCTL_CYCLONEDX_BIN"); override != "" {
 		if _, err := os.Stat(override); err == nil {
 			return override
+		}
+	}
+	// Bundled validator: the build embeds it, so validation works offline.
+	if cfg, err := tools.Load(); err == nil {
+		for i := range cfg.Tools {
+			if cfg.Tools[i].Name == "cyclonedx" {
+				if path, err := cfg.Tools[i].EnsureInstalled(); err == nil {
+					return path
+				}
+			}
 		}
 	}
 	binary := "cyclonedx"
@@ -1100,11 +1114,28 @@ type signReq struct {
 // it calls sign.SignBytes in-memory and appends the result; the JSON
 // payload will contain "signed", "signature", and (for generated keys) "pubKey".
 func buildComplete(count int, bomJSON []byte, sr signReq) map[string]interface{} {
+	return buildCompleteBatch(count, bomJSON, sr, nil)
+}
+
+// buildCompleteBatch is buildComplete for a batch: when bs is set, the document
+// is signed with the batch key, so every SBOM in the batch verifies with one key.
+func buildCompleteBatch(count int, bomJSON []byte, sr signReq, bs *sign.BatchSigner) map[string]interface{} {
 	payload := map[string]interface{}{
 		"count":  count,
 		"result": string(bomJSON),
 	}
 	if !sr.SignEnabled {
+		return payload
+	}
+	if bs != nil {
+		sigB64, err := bs.Sign(bomJSON)
+		if err != nil {
+			payload["signError"] = err.Error()
+			return payload
+		}
+		payload["signed"] = true
+		payload["signature"] = sigB64
+		payload["pubKey"] = string(bs.PubPEM)
 		return payload
 	}
 	opts := &sign.Options{

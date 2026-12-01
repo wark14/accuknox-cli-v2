@@ -21,6 +21,13 @@ import (
 //go:embed tools.yaml
 var embeddedConfig []byte
 
+// ManifestHash identifies the engine versions this binary embeds. It changes
+// whenever tools.yaml changes, so cached results from older engines are not reused.
+func ManifestHash() string {
+	sum := sha256.Sum256(embeddedConfig)
+	return hex.EncodeToString(sum[:8])
+}
+
 // Load parses the embedded tools.yaml.
 func Load() (*Config, error) {
 	return parse(embeddedConfig)

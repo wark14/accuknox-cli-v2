@@ -622,3 +622,6 @@ replace github.com/accuknox/rat => ./pkg/vm/RRA
 replace sigs.k8s.io/controller-runtime v0.21.0 => sigs.k8s.io/controller-runtime v0.15.0
 
 replace github.com/kubearmor/KubeArmor/KubeArmor v0.0.0-20250509115833-5b371e16ac8a => github.com/kubearmor/KubeArmor/KubeArmor v0.0.0-20231019102803-e4e0e68a457b
+
+// knoxctl: patched godbus (session bus address parsing panic; see third_party/godbus-dbus)
+replace github.com/godbus/dbus => ./third_party/godbus-dbus
