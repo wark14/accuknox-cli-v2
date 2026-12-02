@@ -294,7 +294,7 @@ async function loadSbomDetect() {
     badge.textContent = st.dominant ? 'Selected for scan' : 'Found, not scanned';
     const eng = document.createElement('span');
     eng.className = 'tech-chip';
-    eng.textContent = 'engine: ' + st.engine;
+    eng.textContent = (v('sbom-mode') === 'full') ? 'all engines' : 'engine: ' + st.engine;
     top.appendChild(name);
     top.appendChild(badge);
     top.appendChild(eng);

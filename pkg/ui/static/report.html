@@ -290,12 +290,15 @@ td.mono,.mono{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
   /* ---- hash requirement for the selected stack ---- */
   function hashRequirement() {
     var stacks = (state.data.detect && state.data.detect.stacks) || [];
-    var dom = stacks.filter(function (s) { return s.dominant; })[0];
-    if (!dom) return 'No stack detected, so no hash requirement applies.';
-    var how = (dom.hashSource && dom.hashSource.check) ? '\n\nHow to validate: ' + dom.hashSource.check : '';
-    if (dom.hashSource && dom.hashSource.note) return dom.hashSource.note + how;
-    var locks = (dom.files || []).filter(function (f) { return /lock/i.test(f); });
-    return 'Verified against ' + (locks.length ? locks.join(', ') : 'no lock file') + '.' + how;
+    var doms = stacks.filter(function (s) { return s.dominant; });
+    if (!doms.length) return 'No stack detected, so no hash requirement applies.';
+    return doms.map(function (dom) {
+      var how = (dom.hashSource && dom.hashSource.check) ? '\n\nHow to validate: ' + dom.hashSource.check : '';
+      var head = doms.length > 1 ? dom.label + ': ' : '';
+      if (dom.hashSource && dom.hashSource.note) return head + dom.hashSource.note + how;
+      var locks = (dom.files || []).filter(function (f) { return /lock/i.test(f); });
+      return head + 'Verified against ' + (locks.length ? locks.join(', ') : 'no lock file') + '.' + how;
+    }).join('\n\n');
   }
 
   /* ---- summary cards ---- */

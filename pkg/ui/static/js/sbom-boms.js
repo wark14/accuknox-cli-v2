@@ -103,7 +103,17 @@ async function publishOneBom(b) {
 }
 
 /* Several SBOMs: the batch bar, then one collapsible card per SBOM. */
-function renderBomChoice(boms) {
+/* Shows the first lines of an SBOM. The whole file is in the download; the
+   preview stops at a fixed number of lines so the page stays responsive. */
+const PREVIEW_LINES = 100;
+function cropPreview(text) {
+  const lines = (text || '').split('\n');
+  if (lines.length <= PREVIEW_LINES) return text || '';
+  return lines.slice(0, PREVIEW_LINES).join('\n') +
+    '\n… ' + (lines.length - PREVIEW_LINES) + ' more lines. Download the file for the full SBOM.';
+}
+
+function renderBomChoice(boms, batchCoverage, batchDetect) {
   window._sbomBoms = boms;
   const out = document.getElementById('sbom-out-wrap');
   hideSingleOutput(true);
@@ -131,7 +141,14 @@ function renderBomChoice(boms) {
   const dlAll = bomEl('button', 'bom-btn', 'Download all');
   dlAll.type = 'button';
   dlAll.addEventListener('click', () => boms.forEach(b => downloadBomText(b.result, b.fileName)));
-  bar.append(pubAll, dlAll);
+  const oneReport = bomEl('button', 'bom-btn', 'View report');
+  oneReport.type = 'button';
+  oneReport.title = 'One report for all the SBOMs in this batch';
+  oneReport.addEventListener('click', () => openCoverageReport(batchCoverage, batchDetect, {
+    path: v('sbom-source') || '.', mode: v('sbom-mode') || 'auto', format: v('sbom-format') || 'cyclonedx-json',
+    stack: null, count: boms.reduce((n, b) => n + (b.count || 0), 0), valid: boms.every(b => b.valid !== false),
+    layout: 'separate', at: new Date().toISOString() }));
+  bar.append(pubAll, dlAll, oneReport);
   if (boms[0].pubKey || boms[0].batchPubKey) bar.appendChild(bomEl('span', 'bom-note', 'Signed with one key for the whole batch'));
   host.appendChild(bar);
   boms.forEach((b, i) => host.appendChild(bomCard(b, i)));
@@ -160,12 +177,9 @@ function bomCard(b, i) {
     catch (err) { btn.textContent = 'Failed: ' + err.message; }
     setTimeout(() => { btn.textContent = 'Publish'; btn.disabled = false; }, 4000);
   }));
-  actions.appendChild(mk('View report', () => openCoverageReport(b.coverage, b.detect || window._sbomDetect, {
-    path: v('sbom-source') || '.', mode: v('sbom-mode') || 'auto', format: v('sbom-format') || 'cyclonedx-json',
-    stack: b.stack ? b.stack.label : null, count: b.count, valid: b.valid, at: new Date().toISOString() })));
   body.appendChild(actions);
   const text = b.result || '';
-  const pre = bomEl('pre', 'bom-pre', text.slice(0, 65536) + (text.length > 65536 ? '\n… download the file for the full SBOM' : ''));
+  const pre = bomEl('pre', 'bom-pre', cropPreview(text));
   body.appendChild(pre);
   card.appendChild(body);
   return card;

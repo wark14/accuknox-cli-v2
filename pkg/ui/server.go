@@ -738,7 +738,7 @@ func validateCycloneDX(ctx context.Context, bomJSON []byte, send func(string, in
 	args := bomgen.CycloneDXValidateArgs(bomgen.CycloneDXSpecVersion, f.Name())
 	cmd := exec.CommandContext(ctx, bin, args...) // #nosec G204 — fixed args, temp file path
 	out, runErr := cmd.CombinedOutput()
-	outStr := strings.TrimSpace(string(out))
+	outStr := summarizeValidatorOutput(string(out))
 	result["output"] = outStr
 	result["valid"] = runErr == nil
 
@@ -749,6 +749,34 @@ func validateCycloneDX(ctx context.Context, bomJSON []byte, send func(string, in
 	}
 	flush()
 	return result
+}
+
+// summarizeValidatorOutput keeps the validator's error lines and drops the
+// echoed instance. On failure the CycloneDX CLI prints the whole BOM after
+// "On instance:"; that is not useful in a log, so it is removed. The instance
+// block is indented or made only of braces, so it ends at the first line that
+// starts with a letter.
+func summarizeValidatorOutput(out string) string {
+	var keep []string
+	skipping := false
+	for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
+		line = strings.TrimRight(line, "\r")
+		if strings.HasPrefix(line, "On instance: :") {
+			skipping = true
+			continue
+		}
+		if skipping {
+			if line == "" || line[0] == ' ' || line[0] == '\t' || line[0] == '{' || line[0] == '}' {
+				continue
+			}
+			skipping = false
+		}
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		keep = append(keep, line)
+	}
+	return strings.Join(keep, "\n")
 }
 
 // resolveCycloneDX locates the external CycloneDX CLI, honouring the

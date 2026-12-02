@@ -313,7 +313,9 @@ func MergeCycloneDX(docs []LabeledDoc) ([]byte, MergeStats, error) {
 
 	stats.Components = len(merged)
 
-	var deps []interface{}
+	// Start from an empty slice so an SBOM with no dependencies still
+	// serialises as [] (the CycloneDX schema requires an array), not null.
+	deps := []interface{}{}
 	for _, ref := range depOrder {
 		entry := map[string]interface{}{"ref": ref}
 		if list := combinedDeps[ref]; len(list) > 0 {

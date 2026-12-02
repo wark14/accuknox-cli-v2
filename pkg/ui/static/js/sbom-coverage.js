@@ -71,7 +71,7 @@ function renderCoverage(cov, target) {
   open.title = 'Open the detailed coverage view';
   open.setAttribute('aria-label', 'Open the detailed coverage view');
   open.innerHTML = COV_ICON + '<span>View details</span>';
-  open.addEventListener('click', () => openCoverageReport());
+  open.addEventListener('click', () => openCoverageReport(cov, window._sbomReportDetect, window._sbomMeta));
   head.appendChild(open);
   box.appendChild(head);
 

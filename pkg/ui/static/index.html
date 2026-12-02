@@ -2342,7 +2342,7 @@ function runSbomAuto() {
   data => {
     counters.sbom++;
     document.getElementById('dash-sbom').textContent = counters.sbom;
-    if (data.boms && data.boms.length > 1) renderBomChoice(data.boms);
+    if (data.boms && data.boms.length > 1) renderBomChoice(data.boms, data.coverage, data.detect && data.detect.stacks ? data.detect : null);
     else { removeBomChoice(); showSbomResult(data); }
     saveCounters();
     opEnd('sbom-btn', 'sbom-stop');
@@ -2353,14 +2353,17 @@ function runSbomAuto() {
 /* Shows one SBOM: its output, validation, coverage and the report data. */
 function showSbomResult(data) {
   window._sbomReportDetect = data.detect || window._sbomDetect || {};
-  showOutput('sbom', data.result || '(no output)');
+  showOutput('sbom', cropPreview(data.result) || '(no output)');
   if (data.fileName) _bomFilenames.sbom = data.fileName;
   const cnt = document.getElementById('sbom-count');
   if (cnt) {
     const parts = [];
     if (data.stack) parts.push(data.stack.label);
     if (data.count !== undefined) parts.push(data.count + ' components');
-    if (data.engine && data.engine !== 'combined') parts.push('engine: ' + data.engine);
+    if (data.engine === 'full') {
+      const ran = (data.attempts || []).filter(a => a.status === 'ok').map(a => a.label).filter(Boolean);
+      parts.push(ran.length ? 'full scan: ' + ran.join(' + ') : 'full scan');
+    } else if (data.engine && data.engine !== 'combined') parts.push('engine: ' + data.engine);
     if (data.engine === 'combined') parts.push('combined');
     if (data.cached) parts.push('from stored result');
     if (data.valid === false) parts.push('INVALID');

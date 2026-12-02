@@ -236,6 +236,20 @@ func sendSeparate(send sendFn, flush func(), root string, req autoRequest, scans
 	for k, v := range boms[0] {
 		payload[k] = v
 	}
+	// One report for the whole batch: coverage over every individual BOM and the
+	// technology list with every scanned technology marked, as a combined result has.
+	docs := make([]bomgen.LabeledDoc, 0, len(scans))
+	for _, sc := range scans {
+		tag := sc.Tag
+		if tag == "" {
+			tag = sc.Stack.ID
+		}
+		docs = append(docs, bomgen.LabeledDoc{Label: tag, Data: sc.BOM})
+	}
+	if merged, _, err := bomgen.MergeCycloneDX(docs); err == nil {
+		payload["coverage"] = coverageFor(merged, root)
+	}
+	payload["detect"] = map[string]interface{}{"stacks": mergeReportStacks(scans)}
 	payload["layout"] = "separate"
 	payload["boms"] = boms
 	if bs != nil {
@@ -408,7 +422,15 @@ func runItems(ctx context.Context, req autoRequest, root string, send sendFn, fl
 	excludes := bomgen.WithDefaultExcludes(splitList(req.Exclude))
 	// Several technologies picked in one project share one generator run (projectScans).
 	groupScans := map[string]*stackScan{}
-	if req.Mode != "full" && req.Format == bomgen.FormatCycloneDX {
+	if req.Mode != "full" && req.Format == bomgen.FormatCycloneDX && req.Layout == "combined" {
+		shared, err := sharedCombinedScans(ctx, req, root, items, byPath, excludes, send, flush)
+		if err != nil {
+			send("error", errMsg(err))
+			flush()
+			return
+		}
+		groupScans = shared
+	} else if req.Mode != "full" && req.Format == bomgen.FormatCycloneDX {
 		picks := map[string][]bomgen.Detection{}
 		var order []string
 		for _, item := range items {
@@ -569,6 +591,129 @@ func projectScans(ctx context.Context, req autoRequest, projRoot string, pj bomg
 		out[d.Stack.ID] = sc
 	}
 	return out, nil
+}
+
+// sharedCombinedScans runs one sbomgen (cdxgen) command for every selected
+// technology of a combined result, over the directories they live in, instead
+// of one command per technology. The result is split per technology by package
+// type. A technology with no components in the shared run is scanned on its own
+// with the engine order cdxgen, trivy fs, syft.
+func sharedCombinedScans(ctx context.Context, req autoRequest, root string, items []string,
+	byPath map[string]bomgen.Project, excludes []string, send sendFn, flush func()) (map[string]*stackScan, error) {
+	type pick struct {
+		path string
+		pj   bomgen.Project
+		st   bomgen.Stack
+		tag  string
+	}
+	var picks []pick
+	var paths []string
+	for _, item := range items {
+		path, stackID, ok := parseItem(item)
+		pj, found := byPath[path]
+		if !ok || !found {
+			continue
+		}
+		for _, d := range pj.Stacks {
+			if d.Stack.ID == stackID && projectRunnable(d.Stack) {
+				st := d.Stack
+				st.Label = pj.Path + " · " + st.Label
+				picks = append(picks, pick{path: path, pj: pj, st: st, tag: itemTag(path, stackID)})
+				paths = append(paths, path)
+				break
+			}
+		}
+	}
+	out := map[string]*stackScan{}
+	if len(picks) < 2 {
+		return out, nil
+	}
+	shared := commonDir(paths)
+	projRoot := root
+	if shared != "." {
+		projRoot = filepath.Join(root, shared)
+	}
+	itemRoot := func(path string) string {
+		if path == "." {
+			return root
+		}
+		return filepath.Join(root, path)
+	}
+
+	var need []pick
+	for _, p := range picks {
+		if sc, ok := cachedStackScan(cacheKey(itemRoot(p.path), p.st, req, p.pj.Stacks), p.st); ok {
+			out[p.tag] = sc
+			continue
+		}
+		need = append(need, p)
+	}
+	if len(need) == 0 {
+		return out, nil
+	}
+
+	seen := map[string]bool{}
+	var types []string
+	for _, p := range need {
+		if !seen[p.st.CDXType] {
+			seen[p.st.CDXType] = true
+			types = append(types, p.st.CDXType)
+		}
+	}
+	send("progress", progress(20, "Scanning "+fmt.Sprint(len(need))+" technologies in one run…"))
+	flush()
+	raw, err := runEngineArgs(ctx, bomgen.EngineSbomgen, req.Format, send, flush,
+		func(o string) ([]string, error) {
+			return bomgen.GeneratorArgs(types, projRoot, o, excludes, req.InstallDeps), nil
+		})
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range need {
+		purls, _ := bomgen.PurlTypes(p.st.ID)
+		sub, n := bomgen.SplitCycloneDXByPurl(raw, purls)
+		if n == 0 {
+			sc, err := scanStack(ctx, req, itemRoot(p.path), p.pj.Stacks, p.st, p.tag, excludes, send, flush)
+			if err != nil {
+				return nil, err
+			}
+			out[p.tag] = sc
+			continue
+		}
+		send("log", map[string]string{"line": fmt.Sprintf("… %s: %d components from the shared run", p.tag, n)})
+		flush()
+		key := cacheKey(itemRoot(p.path), p.st, req, p.pj.Stacks)
+		sc, err := finishScan(ctx, req, itemRoot(p.path), p.st, p.tag, key, sub, bomgen.EngineSbomgen, nil, nil, send, flush)
+		if err != nil {
+			return nil, err
+		}
+		out[p.tag] = sc
+	}
+	return out, nil
+}
+
+// commonDir returns the deepest folder that contains every path ("." when none).
+func commonDir(paths []string) string {
+	var common []string
+	for i, p := range paths {
+		if p == "" || p == "." {
+			return "."
+		}
+		parts := strings.Split(filepath.ToSlash(p), "/")
+		if i == 0 {
+			common = parts
+			continue
+		}
+		n := 0
+		for n < len(common) && n < len(parts) && common[n] == parts[n] {
+			n++
+		}
+		common = common[:n]
+	}
+	if len(common) == 0 {
+		return "."
+	}
+	return strings.Join(common, "/")
 }
 
 // projectTag turns a project path into a file-name tag. The root project is "root".
