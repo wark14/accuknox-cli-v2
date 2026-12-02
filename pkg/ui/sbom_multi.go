@@ -405,7 +405,7 @@ func runItems(ctx context.Context, req autoRequest, root string, send sendFn, fl
 		flush()
 		return
 	}
-	excludes := splitList(req.Exclude)
+	excludes := bomgen.WithDefaultExcludes(splitList(req.Exclude))
 	// Several technologies picked in one project share one generator run (projectScans).
 	groupScans := map[string]*stackScan{}
 	if req.Mode != "full" && req.Format == bomgen.FormatCycloneDX {
@@ -540,7 +540,7 @@ func projectScans(ctx context.Context, req autoRequest, projRoot string, pj bomg
 	flush()
 	raw, err := runEngineArgs(ctx, bomgen.EngineSbomgen, req.Format, send, flush,
 		func(o string) ([]string, error) {
-			return bomgen.GeneratorArgs(types, projRoot, o, req.InstallDeps), nil
+			return bomgen.GeneratorArgs(types, projRoot, o, excludes, req.InstallDeps), nil
 		})
 	if err != nil {
 		return nil, err

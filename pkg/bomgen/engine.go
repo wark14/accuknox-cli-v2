@@ -86,8 +86,11 @@ func EngineArgsOpts(engine string, s Stack, root, format, outFile string, exclud
 			deps = "--install-deps"
 		}
 		args := []string{EngineSbomgen, "-t", s.CDXType, "--spec-version", "1.6",
-			deps, "--profile", "license-compliance", "-o", outFile, root}
-		return args, nil
+			deps, "--profile", "license-compliance"}
+		for _, e := range excludes {
+			args = append(args, "--exclude", e)
+		}
+		return append(args, "-o", outFile, root), nil
 
 	case EngineImgscan:
 		f := "cyclonedx"

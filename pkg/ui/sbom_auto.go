@@ -192,7 +192,7 @@ func (s *Server) handleSBOMAuto(w http.ResponseWriter, r *http.Request) {
 		flush()
 		return
 	}
-	excludes := splitList(req.Exclude)
+	excludes := bomgen.WithDefaultExcludes(splitList(req.Exclude))
 	scans := make([]*stackScan, 0, len(stacks))
 	for i, st := range stacks {
 		send("progress", progress(10+80*i/len(stacks), "Scanning "+st.Label+"…"))

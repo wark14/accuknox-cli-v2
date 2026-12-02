@@ -10,6 +10,7 @@ Branch `xbom-main`, built on `sbom-certin-enrichment`. This document lists every
 - Technologies picked in the same project share one generator run. The folder is walked once; the result is split by package type (npm, nuget, golang, pypi and so on) into one SBOM per technology. Container is never part of the shared run; it runs only when an image is named. A technology with no components in the shared run is scanned on its own.
 - Several technologies can be selected in one run. The output is either one combined SBOM or one SBOM per technology (separate).
 - The cdxgen license profile (`--profile license-compliance`) is on by default. It fills licences for Go, C# and Python.
+- Default excludes on every scan: `_results`, `test-results`, `TestResults`, `bower_components` and `wwwroot/lib` (test output and copied libraries). They reach the generator, imgscan and pkgscan. `node_modules` is not excluded, because the generator reads declared dependencies from it when there is no lock file. List: `pkg/bomgen/excludes.go`.
 - Install Dependencies is an opt-in option (off by default). It passes `--install-deps` to the sbomgen step. A box explains what it does, how long it takes, what it gains and the cautions.
 - `--no-install-deps` remains the default.
 

@@ -34,7 +34,7 @@ func PurlTypes(stackID string) ([]string, bool) {
 // GeneratorArgs builds one generator run over a project for several project
 // types. One walk of the project covers all of them. The flags match the
 // single-technology run (EngineArgsOpts), so the two produce the same components.
-func GeneratorArgs(cdxTypes []string, root, outFile string, installDeps bool) []string {
+func GeneratorArgs(cdxTypes []string, root, outFile string, excludes []string, installDeps bool) []string {
 	deps := "--no-install-deps"
 	if installDeps {
 		deps = "--install-deps"
@@ -43,7 +43,11 @@ func GeneratorArgs(cdxTypes []string, root, outFile string, installDeps bool) []
 	for _, t := range cdxTypes {
 		args = append(args, "-t", t)
 	}
-	return append(args, "--spec-version", "1.6", deps, "--profile", "license-compliance", "-o", outFile, root)
+	args = append(args, "--spec-version", "1.6", deps, "--profile", "license-compliance")
+	for _, e := range excludes {
+		args = append(args, "--exclude", e)
+	}
+	return append(args, "-o", outFile, root)
 }
 
 // SplitCycloneDXByPurl keeps the components whose package type is one of types,
